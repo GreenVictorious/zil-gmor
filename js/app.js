@@ -14,7 +14,7 @@ const he=(s,c="")=>`<span lang="he"${c?` class="${c}"`:""}>${s}</span>`;
 const WR=/[\u05d0-\u05ea][\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4-\u05c7\u05d0-\u05ea]*/g;
 const wrap=(s,re,f,g)=>{let o="",i=0;for(const m of s.matchAll(re)){o+=g(s.slice(i,m.index))+f(m[0]);i=m.index+m[0].length}return o+g(s.slice(i))};
 const hw=s=>wrap(s,WR,x=>`<span class="w">${esc(x)}</span>`,esc);
-const phw=s=>wrap(s,new RegExp(WR.source+"\\u05be?","g"),x=>`<span class="w">${esc(phon(x).replace(/-$/,""))}</span>`+(x.endsWith("\u05be")?"-":""),x=>esc(x.replace(/[\u05c0\u05c3\u05be\u05f3\u05f4\u200d]/g,"")));
+const phw=s=>wrap(s,new RegExp(WR.source+"\\u05be?","g"),x=>`<span class="w" data-mh="${esc(x.replace("\u05be",""))}">${esc(phon(x).replace(/-$/,""))}</span>`+(x.endsWith("\u05be")?"-":""),x=>esc(x.replace(/[\u05c0\u05c3\u05be\u05f3\u05f4\u200d]/g,"")));
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const BK=Object.fromEntries(BOOKS.map(b=>[b.a,b]));
 let CAL=null,off=0,ville=VILLES.find(v=>v.n==store.get("ville","Paris"))||VILLES[0];
@@ -151,7 +151,7 @@ function renderRites(){
   $("rb").onclick=()=>rgo(i-1);$("rn").onclick=()=>rgo(i+1);if($("r0"))$("r0").onclick=()=>rgo(0);
   $("rit").querySelector(".rj").onclick=e=>{const b=e.target.closest("button");if(b)rgo(+b.dataset.i)};
   if(s[5]=="plateau"){const f=e=>{const g=e.target.closest("[data-p]");if(!g||e.type=="keydown"&&e.key!="Enter")return;pl=+g.dataset.p;$("ra").innerHTML=plateau(pl);sel()};$("ra").onclick=f;$("ra").onkeydown=f;
-    const sel=()=>$("rpl").innerHTML=pl<0?`<p class="small muted" style="text-align:center">Touchez un symbole du plateau.</p>`:`<div class="card" style="margin-top:12px"><b>${esc(PLATEAU[pl][0])}</b> ${he(PLATEAU[pl][1])} <i class="muted">${esc(phon(PLATEAU[pl][1]))}</i><br>${esc(PLATEAU[pl][2])}</div>`;sel()}
+    const sel=()=>$("rpl").innerHTML=pl<0?`<p class="small muted" style="text-align:center">Touchez un symbole du plateau.</p>`:`<div class="card" style="margin-top:12px"><b>${esc(PLATEAU[pl][0])}</b> ${he(PLATEAU[pl][1])} <i class="muted">${phw(PLATEAU[pl][1])}</i><br>${esc(PLATEAU[pl][2])}</div>`;sel()}
 }
 function rgo(i){rp[rite]=Math.max(0,i);store.set("rp",rp);renderRites();const y=$("rit").getBoundingClientRect().top+scrollY-12;if(scrollY>y)scrollTo(0,y)}
 $("rset").onclick=e=>{const b=e.target.closest("button");if(!b)return;rite=b.dataset.k;renderRites();snap()};
@@ -168,7 +168,7 @@ function omView(){
   const h=hdate(add(today(),1)),t=omerDay(h);let y=h.y;const ni=hyear(y).m.find(m=>m.k=="ni").o;if(h.i>ni+15+50)y++;const Y=hyear(y),a0=Y.s+Y.m.find(m=>m.k=="ni").o+15;
   const C=new Set(om[y]||[]);if(!os)os=t||1;const w=Math.floor((os-1)/7),d=(os-1)%7,eve=dateOf(a0+os-2);
   $("rsub").textContent=t?`Ce soir : ${t}e jour. On compte à la nuit tombée.`:`Le compte de ${y} commence le soir du ${fdate(dateOf(a0-1))}, dans ${a0-1-absOf(today())} jours.`;
-  $("rit").innerHTML=`<div class="rit"><div><div class="om">${[...Array(49)].map((_,i)=>`<button data-i="${i+1}" class="${C.has(i+1)?"dn":""} ${i+1==os?"on":""} ${i+1==t?"td":""}">${i+1}</button>`).join("")}</div><div class="prog"><div style="width:${C.size/49*100}%"></div></div><p class="small muted">${C.size} jour${C.size>1?"s":""} compté${C.size>1?"s":""} sur 49.</p></div><div><div class="rt"><h2>${os==1?"1er":os+"e"} jour</h2>${he(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1])}</div><p class="ph" style="margin:0">${esc(phon(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1]))}</p><p>${esc(OMER.s[d][0])} dans ${esc(OMER.s[w][0])} : ${OMER.s[d][2]} au sein de ${OMER.s[w][2]}. À compter le soir du ${fdate(eve)}.</p><div class="card">${lines([OMER.b,omerText(os)],[OMER.f,omerFr(os)])}</div><div class="rb"><button id="rx">Effacer tout</button><button class="go" id="rn">${C.has(os)?"Décocher ce jour":"J'ai compté ce jour"}</button></div></div></div>`;
+  $("rit").innerHTML=`<div class="rit"><div><div class="om">${[...Array(49)].map((_,i)=>`<button data-i="${i+1}" class="${C.has(i+1)?"dn":""} ${i+1==os?"on":""} ${i+1==t?"td":""}">${i+1}</button>`).join("")}</div><div class="prog"><div style="width:${C.size/49*100}%"></div></div><p class="small muted">${C.size} jour${C.size>1?"s":""} compté${C.size>1?"s":""} sur 49.</p></div><div><div class="rt"><h2>${os==1?"1er":os+"e"} jour</h2>${he(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1])}</div><p class="ph" style="margin:0">${phw(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1])}</p><p>${esc(OMER.s[d][0])} dans ${esc(OMER.s[w][0])} : ${OMER.s[d][2]} au sein de ${OMER.s[w][2]}. À compter le soir du ${fdate(eve)}.</p><div class="card">${lines([OMER.b,omerText(os)],[OMER.f,omerFr(os)])}</div><div class="rb"><button id="rx">Effacer tout</button><button class="go" id="rn">${C.has(os)?"Décocher ce jour":"J'ai compté ce jour"}</button></div></div></div>`;
   const sv=()=>{om[y]=[...C];store.set("omer",om);omView()};
   $("rn").onclick=()=>{C.has(os)?C.delete(os):C.add(os);sv()};
   let sure=0;$("rx").onclick=e=>{if(!sure){sure=1;e.target.textContent="Vraiment ?";return}C.clear();sv()};
@@ -231,7 +231,7 @@ const openPar=r=>showR({t:pname(r),S:r.k.map(([k,x])=>[k=="M"?"Maftir":k=="1"?"1
 const openRead=(t,r)=>showR({t,S:[...r.k.map(([k,x])=>[k=="M"?"Maftir":k=="1"?"1re montée":k+"e montée",x]),...(r.a?[["Haftara",r.a]]:[]),...(r.s?[["Haftara séfarade",r.s]]:[])]});
 /* noms et mots du dictionnaire dans la traduction */
 const GF=new Map();DICO.forEach((g,i)=>g.f.forEach(f=>GF.set(f,i)));const GR=new RegExp("(?<![\\p{L}])("+[...GF.keys()].sort((a,b)=>b.length-a.length).join("|")+")(?![\\p{L}])","gu");
-const gl=(t,seen)=>esc(t).replace(GR,m=>{const i=GF.get(m);if(seen.has(i))return m;seen.add(i);return`<span class="gl" data-g="${i}">${m}</span>`});
+const gl=(t,seen)=>esc(t).replace(GR,m=>{const i=GF.get(m);if(seen.has(i))return m;seen.add(i);return m});
 function verse(a,c,v,t,seen,hl){const k=`${a} ${c} ${v}`,m=marks[k]||{},H=t.h[c-1][v-1],F=t.f[c-1][v-1];
   return`<div class="vs ${m.h?"h-"+m.h:""} ${hl?"hl":""}" data-r="${k}">${he(`<span class="vn">${hnum(v,false)}</span>${hw(H)}`,"he")}${rl.ph?`<span class="ph">${phw(H)}</span>`:""}<span class="fr"><span class="vn">${v}</span>${F?gl(F,seen):`<i class="muted">Ce verset, absent de certains manuscrits, n'est pas traduit dans la Bible du Rabbinat.</i>`}${m.f?`<span class="mk">★</span>`:""}${m.n?`<span class="mk">✎ ${esc(m.n)}</span>`:""}</span></div>`}
 async function draw(keep){
@@ -247,60 +247,71 @@ async function draw(keep){
     else{const t=await book(C.a),n=t.h.length,r=(lu[C.a]||[]).includes(C.c);s=t.h[C.c-1].map((_,i)=>verse(C.a,C.c,i+1,t,seen,C.v==i+1)).join("");
       s+=`<div class="rfoot"><button data-n="-1" ${C.c<2?"disabled":""}>‹ Précédent</button><button data-lu="1">${r?"✓ Lu":"Marquer comme lu"}</button><button class="go" data-n="1" ${C.c>=n?"disabled":""}>Suivant ›</button></div>`}
   }catch(e){s=OFFL}
-  if(cur!=C)return;box.innerHTML=`<p class="tip">Appui long sur un mot pour son explication. Touchez un verset pour le surligner ou le noter.</p>`+s;$("rdb").scrollTop=keep?y:0;if(!keep&&C.v)box.querySelector(".hl")?.scrollIntoView({block:"center"});
+  if(cur!=C)return;box.innerHTML=`<p class="tip">Touchez un mot pour le rechercher. Touchez le numéro du verset pour le surligner ou le noter.</p>`+s;$("rdb").scrollTop=keep?y:0;if(!keep&&C.v)box.querySelector(".hl")?.scrollIntoView({block:"center"});
 }
 $("rdj").onclick=e=>{const i=e.target.dataset?.i;if(i)$("sg"+i).scrollIntoView()};
 $("rdc").onclick=e=>{const t=e.target;
-  if(t.dataset.g)return openGl(+t.dataset.g);
   if(t.dataset.h)return openSegs("Haftara "+cur.t,[[t.dataset.h=="s"?"Rite séfarade":"Haftara",cur.r[t.dataset.h]]]);
   if(t.dataset.n){cur={a:cur.a,c:cur.c+ +t.dataset.n};return draw()}
-  if(t.dataset.lu){const S=new Set(lu[cur.a]||[]);S.has(cur.c)?S.delete(cur.c):S.add(cur.c);lu[cur.a]=[...S];store.set("lu",lu);t.textContent=S.has(cur.c)?"✓ Lu":"Marquer comme lu";return}
-  const v=t.closest(".vs");if(v)openV(v.dataset.r)};
+  if(t.dataset.lu){const S=new Set(lu[cur.a]||[]);S.has(cur.c)?S.delete(cur.c):S.add(cur.c);lu[cur.a]=[...S];store.set("lu",lu);t.textContent=S.has(cur.c)?"✓ Lu":"Marquer comme lu";return}};
 async function openV(k){const[a,c,v]=k.split(" "),t=await book(a),H=t.h[c-1][v-1],F=t.f[c-1][v-1],ref=`${BK[a].n} ${c}, ${v}`;
   document.querySelector(`#rdc .vs[data-r="${k}"]`)?.classList.add("sel");
-  fiche({t:ref,H,F,get:()=>marks[k]||{},set:n=>{if(n)marks[k]=n;else delete marks[k];store.set("marks",marks);draw(true)},ret:()=>openV(k),go:cur?.S?()=>openCh(a,+c,+v):0})}
+  fiche({t:ref,H,F,get:()=>marks[k]||{},set:n=>{if(n)marks[k]=n;else delete marks[k];store.set("marks",marks);draw(true)},go:cur?.S?()=>openCh(a,+c,+v):0})}
 
 /* ---------- la fiche d'une phrase : surligner, garder, copier, partager, noter ---------- */
 const COUL=[["j","Jaune"],["v","Vert"],["b","Bleu"],["r","Rose"]];
 const share=t=>navigator.share?navigator.share({text:t}).catch(()=>{}):copy(t);
 function fiche(o){const m=o.get(),sv=p=>{const n=Object.assign({},o.get(),p);if(!n.h&&!n.f&&!n.n)o.set(null);else{n.t=Date.now();o.set(n)}};
-  sheet(`<h2>${esc(o.t)}</h2><div class="phr">${lines([o.H],[o.F])}</div><p class="tip">Touchez un mot pour son explication.</p><div class="sw" role="group" aria-label="Surligner">${COUL.map(([x,n])=>`<button class="h-${x} ${m.h==x?"on":""}" data-h="${x}" aria-label="Surligner en ${n.toLowerCase()}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div><div class="qa"><button class="lk" id="vf">${m.f?"★ Gardé":"☆ Garder"}</button><button class="lk" id="vc">Copier</button><button class="lk" id="vs">Partager</button>${o.go?`<button class="lk" id="vx">Voir le chapitre</button>`:""}</div><p style="margin-bottom:6px"><label for="vn">Ma note</label></p><textarea id="vn" placeholder="Une pensée, une question, une résolution…">${esc(m.n||"")}</textarea>`);
-  dret=o.ret;const D=$("dlgc"),P=D.querySelector(".phr .pl");P.className="pl"+(m.h?" h-"+m.h:"");D.querySelectorAll(".phr .lm").forEach(x=>x.remove());wrapF(D.querySelector(".phr .fr"));
+  sheet(`<h2>${esc(o.t)}</h2><div class="phr">${lines([o.H],[o.F])}</div><div class="sw" role="group" aria-label="Surligner">${COUL.map(([x,n])=>`<button class="h-${x} ${m.h==x?"on":""}" data-h="${x}" aria-label="Surligner en ${n.toLowerCase()}"></button>`).join("")}<button class="x0" data-h="">Effacer</button></div><div class="qa"><button class="lk" id="vf">${m.f?"★ Gardé":"☆ Garder"}</button><button class="lk" id="vc">Copier</button><button class="lk" id="vs">Partager</button>${o.go?`<button class="lk" id="vx">Voir le chapitre</button>`:""}</div><p style="margin-bottom:6px"><label for="vn">Ma note</label></p><textarea id="vn" placeholder="Une pensée, une question, une résolution…">${esc(m.n||"")}</textarea>`);
+  const D=$("dlgc"),P=D.querySelector(".phr .pl");P.className="pl"+(m.h?" h-"+m.h:"");D.querySelectorAll(".phr .lm").forEach(x=>x.remove());
   D.querySelector(".sw").onclick=e=>{const x=e.target.dataset?.h;if(x==null)return;sv({h:x});P.className="pl"+(x?" h-"+x:"");D.querySelectorAll(".sw button").forEach(b=>b.classList.toggle("on",!!x&&b.dataset.h==x))};
   $("vf").onclick=()=>{const f=!o.get().f;sv({f});$("vf").textContent=f?"★ Gardé":"☆ Garder";toast(f?"Ajouté à vos passages":"Retiré de vos passages")};
   const T=`${o.H}\n${phon(o.H)}\n« ${o.F} »${o.t=="Cette phrase"?"":"\n"+o.t}`;$("vc").onclick=()=>copy(T);$("vs").onclick=()=>share(T);if(o.go)$("vx").onclick=o.go;
   $("vn").oninput=e=>sv({n:e.target.value.trim()})}
 const texte=L=>{const f=L.querySelector(".fr,.qfr")?.cloneNode(true);f?.querySelectorAll(".mk,.vn,.lm").forEach(x=>x.remove());return f?f.textContent.trim().replace(/^«\s*|\s*»$/g,""):""};
 function openL(h,F){const k=lkey(h);document.querySelectorAll("[data-line]").forEach(x=>{if(!x.closest("#dlg")&&x.dataset.line==h)x.classList.add("sel")});
-  fiche({t:"Cette phrase",H:h,F,get:()=>LM[k]||{},ret:()=>openL(h,F),set:n=>{if(n)LM[k]={...n,he:h,fr:F};else delete LM[k];store.set("lm",LM);
+  fiche({t:"Cette phrase",H:h,F,get:()=>LM[k]||{},set:n=>{if(n)LM[k]={...n,he:h,fr:F};else delete LM[k];store.set("lm",LM);
     document.querySelectorAll(".pl[data-line]").forEach(x=>{if(x.closest("#dlg")||lkey(x.dataset.line)!=k)return;COUL.forEach(([c])=>x.classList.toggle("h-"+c,LM[k]?.h==c));const s=x.querySelector(".lm");if(s)s.innerHTML=lmk(LM[k])})}})}
 
-/* ---------- toucher et appui long ----------
-   Une touche ouvre la fiche de la phrase ; un appui long explique le mot, en hébreu, en phonétique ou en français. */
-/* ---------- un mot hébreu ---------- */
-let dret=null,sup=false,lp=null;
-const FWR=/aujourd[’']hui|\p{L}+(?:-\p{L}+)*/giu;
-/* les mots français sont découpés à la demande, au premier contact */
-function wrapF(el){if(!el||el.dataset.wf)return;el.dataset.wf=1;const W=document.createTreeWalker(el,4),N=[];while(W.nextNode())if(!W.currentNode.parentElement.closest(".vn,.mk,.lm,.gl"))N.push(W.currentNode);
-  for(const n of N){const t=document.createElement("template");t.innerHTML=wrap(n.data,FWR,x=>x.length<2?esc(x):`<span class="fw">${x}</span>`,x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;"));n.replaceWith(t.content)}}
-const motA=(x,y)=>document.elementFromPoint(x,y)?.closest(".w,.fw,.gl");
-const mot=w=>w.classList.contains("w")?tapW(w):openF(w.textContent,w.closest("#dlg")?dret:null);
-const ZT="[data-line],.vs,.strip";
-const stopLP=()=>{if(lp){clearTimeout(lp.t);lp.w?.classList.remove("press");lp=null}};
-document.addEventListener("pointerdown",e=>{sup=false;stopLP();if(e.button||!e.isPrimary||!e.target.closest?.(ZT))return;
-  wrapF(e.target.closest(".fr,.qfr"));const w=motA(e.clientX,e.clientY);if(!w)return;w.classList.add("press");
-  lp={x:e.clientX,y:e.clientY,w,t:setTimeout(()=>{stopLP();sup=true;navigator.vibrate?.(18);mot(w)},420)}});
+/* ---------- rechercher un mot, partout ----------
+   Toucher un mot, n'importe où dans l'application, ouvre sa recherche. Sur un bouton, qui a déjà son action, l'appui long fait de même.
+   Le mot est retrouvé sous le doigt sans toucher à la page. */
+const FWR=/aujourd[’']hui|(?<!\p{L})['’]h\p{L}+|(?!(?:qu|lorsqu|jusqu|puisqu|quoiqu)['’])\p{L}{2,}['’]h\p{L}*(?:-\p{L}+)*|\p{L}+(?:-\p{L}+)*/giu;
+const CTRL="button,a,input,textarea,select,summary,label,[role=button]",HORS="nav,svg,input,textarea,select,a,.x";
+function motA(x,y,t){if(!t?.closest||t.closest(HORS))return null;const w=t.closest(".w");if(w)return{w,t};
+  for(const n of t.childNodes){if(n.nodeType!=3||!/\p{L}/u.test(n.data))continue;const heb=/[\u05d0-\u05ea]/.test(n.data);
+    for(const m of n.data.matchAll(heb?WR:FWR)){if(m[0].length<2)continue;const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);
+      for(const q of g.getClientRects())if(x>=q.left-3&&x<=q.right+3&&y>=q.top-4&&y<=q.bottom+4)return{g,heb,t,m:m[0]}}}
+  return null}
+const allume=o=>{if(o.w)o.w.classList.add("press");else if(window.Highlight)CSS.highlights.set("mot",new Highlight(o.g))};
+const eteint=()=>{document.querySelectorAll(".press").forEach(x=>x.classList.remove("press"));window.CSS?.highlights?.delete("mot")};
+/* garde la fiche ouverte pour pouvoir y revenir */
+function garder(){const D=$("dlgc"),N=[...D.childNodes],oc=D.onclick,y=$("dlg").scrollTop;return()=>{eteint();D.replaceChildren(...N);D.onclick=oc;$("dlg").scrollTop=y}}
+function mot(o){const L=o.t.closest("[data-line],.vs"),dans=o.t.closest("#dlg"),ret=dans?garder():null;
+  const ph=!L||dans?null:L.dataset.r?()=>openV(L.dataset.r):()=>openL(L.dataset.line,texte(L));
+  if(dans)$("dlgc").onclick=null;if(o.w)return tapW(o.w,ret,ph);allume(o);o.heb?openW([o.m],0,"",ret,ph):openF(o.m,ret,ph)}
+let sup=false,lp=null;
+const stopLP=()=>{if(lp){clearTimeout(lp.t);lp=null;if(!$("dlg").open)eteint()}};
+document.addEventListener("pointerdown",e=>{sup=false;stopLP();if(e.button||!e.isPrimary)return;const o=motA(e.clientX,e.clientY,e.target);if(!o)return;
+  const y=e.target.closest("#dlg");lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;sup=true;navigator.vibrate?.(18);mot(o)},420)};if(!y&&!e.target.closest(CTRL))allume(o)});
 document.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)stopLP()});
 for(const k of["pointerup","pointercancel"])document.addEventListener(k,stopLP);
 addEventListener("scroll",stopLP,true);
-/* le relâchement qui suit un appui long ne compte pas comme une touche */
 document.addEventListener("click",e=>{if(sup){sup=false;e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener("contextmenu",e=>{if(e.target.closest?.(ZT))e.preventDefault()});
-$("dlg").addEventListener("close",()=>{document.querySelectorAll(".sel,.w.on").forEach(x=>x.classList.remove("sel","on"));dret=null});
-document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
-  if(t.closest("#dlg")){const w=t.closest(".w,.fw,.gl")||t.closest(".phr")&&motA(e.clientX,e.clientY);if(w)mot(w);return}
-  const g=t.closest(".gl"),L=t.closest("[data-line]");if(!L||t.closest("button"))return;if(g)return openGl(+g.dataset.g);
-  if(t.closest(".pl,.qhe,.ph,.qfr"))openL(L.dataset.line,texte(L))});
+document.addEventListener("contextmenu",e=>{if(e.pointerType!="mouse"&&!e.target.closest?.("a,input,textarea"))e.preventDefault()});
+$("dlg").addEventListener("close",()=>{document.querySelectorAll(".sel,.w.on").forEach(x=>x.classList.remove("sel","on"));eteint()});
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest||t.closest(CTRL)||String(getSelection()))return;
+  const o=motA(e.clientX,e.clientY,t);if(o)return mot(o);if(t.closest("#dlg"))return;
+  const L=t.closest(".vs,.pl[data-line]");if(L)L.dataset.r?openV(L.dataset.r):openL(L.dataset.line,texte(L))});
+/* la loupe : écrire un mot */
+function loupe(){sheet(`<h2>Rechercher un mot</h2><form id="lf"><input class="search" id="lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="En français ou en hébreu" aria-label="Mot à rechercher"><button class="btn ink" style="margin-top:12px">Rechercher</button></form><p class="tip" style="margin-top:14px">Vous pouvez aussi toucher un mot, partout où vous lisez.</p>`);
+  $("lq").focus();$("lf").onsubmit=e=>{e.preventDefault();const q=$("lq").value.trim();if(q.length<2)return toast("Écrivez au moins deux lettres");$("lq").blur();const ret=garder();/[\u05d0-\u05ea]/.test(q)?openW(q.match(WR),0,"",ret):openF(q,ret)}}
+document.querySelectorAll(".top h1").forEach(h=>h.insertAdjacentHTML("afterend",'<button class="lp" aria-label="Rechercher un mot"></button>'));
+$("rdm").insertAdjacentHTML("beforebegin",'<button class="lp" aria-label="Rechercher un mot"></button>');
+document.querySelector(".hero").insertAdjacentHTML("beforeend",'<button class="lp" aria-label="Rechercher un mot"></button>');
+document.querySelectorAll(".lp").forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>';b.onclick=loupe});
+if(!store.get("tip",0)){document.body.insertAdjacentHTML("beforeend",'<div class="bulle" id="bulle"><span>Touchez un mot, n\'importe où, pour le rechercher.</span><button>Compris</button></div>');$("bulle").querySelector("button").onclick=()=>{store.set("tip",1);$("bulle").remove()}}
+async function wiki(w){const r=await wm("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(w.replace(/ /g,"_")));if(!r.ok)return null;const j=await r.json();return j.extract&&j.type!="disambiguation"?{t:j.title,x:j.extract}:null}
 /* un mot français : dictionnaire de l'application, puis Wiktionnaire */
 const dict=store.get("dict",{});
 /* le Wiktionnaire limite le débit : on réessaie un peu plus tard */
@@ -313,29 +324,39 @@ async function wikt(w){const r=await wm("https://fr.wiktionary.org/w/api.php?act
     if(n.tagName=="OL"&&c&&!c.d.length)[...n.children].forEach((li,i)=>{const k=li.cloneNode(true);k.querySelectorAll("ul,ol,dl,.sources,sup.reference,style").forEach(x=>x.remove());const t=k.textContent.replace(/\s+/g," ").trim();if(t&&c.d.length<4)c.d.push(t);
       if(!i&&/^Forme/.test(c.t)){const A=[...li.querySelectorAll("a[title]")].filter(a=>!/:/.test(a.title));if(A.length)c.lem=A[A.length-1].title}})}
   const o=S.filter(x=>x.d.length).slice(0,4);return o.length?{w:j.parse.title,s:o}:null}
-async function lookup(w){if(dict[w])return dict[w];const low=w.toLowerCase();let d=await wikt(low);if(!d&&low!=w)d=await wikt(w);
+async function lookup(w){if(dict[w])return dict[w];const low=w.toLowerCase();let d=await wikt(low);if(!d&&low!=w)d=await wikt(w);if(!d&&/['’]/.test(w))d=await wikt(low.replace(/['’]/g,""));
   if(d&&d.s.every(x=>/^Forme/.test(x.t))){const l=d.s.find(x=>x.lem)?.lem;if(l&&l!=d.w)d.l=await wikt(l)}
   if(d){const K=Object.keys(dict);if(K.length>300)delete dict[K[0]];dict[w]=d;store.set("dict",dict)}return d}
 const defs=d=>d.s.map(x=>`<div class="sec" style="margin-top:16px">${esc(x.t)}</div><ol class="defs">${x.d.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`).join("");
-const retb=r=>r?`<button class="lk ret">‹ Retour à la phrase</button>`:"";
-async function openF(w,ret){const gi=GF.get(w)??GF.get(w[0].toUpperCase()+w.slice(1)),g=DICO[gi];
-  sheet(`${retb(ret)}<h2 style="margin:10px 0">${esc(w)}</h2>${g?`<div class="card"><b>${esc(g.t)}</b> <span lang="he">${esc(g.h)}</span><p style="margin:6px 0 10px">${esc(g.d)}</p><button class="lk" id="fg">Fiche complète ›</button></div>`:""}<div id="fd"><p class="muted">Recherche de la définition…</p></div>`);
-  dret=ret;if(ret)$("dlgc").querySelector(".ret").onclick=ret;if(g)$("fg").onclick=()=>openGl(gi);
-  if(g&&w[0]!=w[0].toLowerCase()){$("fd").innerHTML="";return}
-  const box=$("fd");let h;try{const d=await lookup(w);h=d?defs(d)+(d.l?`<h3 style="margin-top:22px">${esc(d.l.w)}</h3>`+defs(d.l):"")+`<p class="small muted">Source : <a href="https://fr.wiktionary.org/wiki/${encodeURIComponent(d.w)}" target="_blank" rel="noopener">Wiktionnaire</a> (CC BY-SA).</p>`:`<p class="muted">Pas de définition trouvée pour ce mot.</p>`}catch(e){h=`<p class="muted">La définition n'a pas pu être chargée. Elle demande une connexion internet, et le Wiktionnaire est parfois très sollicité.</p><button class="lk" id="fr2">Réessayer</button>`}box.innerHTML=h;const R=box.querySelector("#fr2");if(R)R.onclick=()=>openF(w,ret)}
+const retb=r=>r?`<button class="lk ret">‹ Retour</button>`:"";
+const phb=p=>p?`<button class="lk" id="wph">Surligner ou noter la phrase</button>`:"";
+const pose=(ret,ph)=>{if(ret)$("dlgc").querySelector(".ret").onclick=ret;if(ph)$("wph").onclick=ph};
+const TI=new Map(DICO.map((g,i)=>[g.t.toLowerCase(),i]));
+async function occur(q,heb,el){el.innerHTML=`<p class="muted" id="ww">Recherche…</p>`;
+  try{const R=await scan(q,heb,n=>{if($("ww"))$("ww").textContent=`Lecture des livres : ${n} sur 39`});
+    el.innerHTML=`<p>${R.tot?`« ${esc(q)} » apparaît dans <b>${R.tot}</b> verset${R.tot>1?"s":""} du Tanakh.${R.tot>40?" Voici les 40 premiers.":""}`:`« ${esc(q)} » n'apparaît pas tel quel dans le Tanakh.`}</p>`+await hits(R.out.slice(0,40),q);
+    el.onclick=e=>{const b=e.target.closest("[data-r]");if(b){const[a,c,v]=b.dataset.r.split(" ");openCh(a,+c,+v)}}}catch(e){el.innerHTML=OFFL}}
+async function openF(w,ret,ph){const gi=GF.get(w)??GF.get(w[0].toUpperCase()+w.slice(1))??TI.get(w.toLowerCase()),g=DICO[gi];
+  sheet(`${retb(ret)}<h2 style="margin:10px 44px 10px 0">${esc(w)}</h2>${g?`<div class="card"><b>${esc(g.t)}</b> <span lang="he">${hw(g.h)}</span> <i class="muted">${phw(g.h)}</i><p style="margin:6px 0 0">${esc(g.d)}</p></div>`:""}<div id="fd"></div><div class="qa"><button class="lk" id="fo">Où ce mot revient-il ?</button>${phb(ph)}</div><div id="wr"></div>`);
+  pose(ret,ph);$("fo").onclick=()=>occur(w,false,$("wr"));const box=$("fd");
+  if(g&&w[0]!=w[0].toLowerCase())return;box.innerHTML=`<p class="muted">Recherche de la définition…</p>`;
+  let h;try{const d=await lookup(w),k=d?null:await wiki(w),src=(u,t,n)=>`<p class="small muted">Source : <a href="https://fr.${u}.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener">${n}</a> (CC BY-SA).</p>`;
+    h=d?defs(d)+(d.l?`<h3 style="margin-top:22px">${esc(d.l.w)}</h3>`+defs(d.l):"")+src("wiktionary",d.w,"Wiktionnaire"):k?`<p>${esc(k.x)}</p>`+src("wikipedia",k.t,"Wikipédia"):`<p class="muted">Pas de définition trouvée pour ce mot.</p>`}
+  catch(e){h=`<p class="muted">La définition n'a pas pu être chargée. Elle demande une connexion internet, et le Wiktionnaire est parfois très sollicité.</p><button class="lk" id="fr2">Réessayer</button>`}
+  box.innerHTML=h;const R=box.querySelector("#fr2");if(R)R.onclick=()=>openF(w,ret,ph)}
 /* un mot touché : on retrouve sa phrase, sa place, et l'hébreu correspondant */
-function tapW(w){const ret=w.closest("#dlg")?dret:null,st=w.closest(".strip");if(st)return openW(ctx.W,[...st.querySelectorAll(".w")].indexOf(w),ctx.fr,ctx.ret);
-  const L=w.closest("[data-line],.vs");if(!L)return openW([w.textContent],0,"",null);
-  const row=w.closest(".ph,.he,.qhe"),i=[...row.querySelectorAll(".w")].indexOf(w),H=[...L.querySelectorAll(".he .w,.qhe .w")].map(x=>x.textContent);
-  L.querySelectorAll(".he,.ph,.qhe").forEach(r=>r.querySelectorAll(".w")[i]?.classList.add("on"));openW(H,i,texte(L),ret)}
+function tapW(w,ret,ph){const st=w.closest(".strip");if(st)return openW(ctx.W,[...st.querySelectorAll(".w")].indexOf(w),ctx.fr,ctx.ret,ctx.ph);
+  const L=w.closest("[data-line],.vs"),row=w.closest(".ph,.he,.qhe");if(!L||!row){const F=[...w.parentElement.querySelectorAll(":scope>.w")];return openW(F.map(x=>x.dataset.mh||x.textContent),F.indexOf(w),"",ret,ph)}
+  const i=[...row.querySelectorAll(".w")].indexOf(w),H=[...L.querySelectorAll(".he .w,.qhe .w")].map(x=>x.textContent);
+  L.querySelectorAll(".he,.ph,.qhe").forEach(r=>r.querySelectorAll(".w")[i]?.classList.add("on"));openW(H,i,texte(L),ret,ph)}
 let ctx={};
 const lets=s=>[...bare(s).replace(/\s/g,"")];
 const FIN={ך:"כ",ם:"מ",ן:"נ",ף:"פ",ץ:"צ"};
-function openW(W,wi,cfr,ret){ctx={W,fr:cfr,ret};const w0=W[wi],SN=sens(bare(w0).trim()),nav=W.length>1;const w=w0.replace(/[^\u05b0-\u05ea]/g,"").replace(/^\u05be+|\u05be+$/g,"").replace(/[\u05c3\u05c0]/g,""),nom=/^[ובכלמשה]*(יהוה|ייי|יי)$/.test(bare(w));
-  sheet(`${retb(ret)}<span class="big" lang="he">${esc(w)}</span><p style="text-align:center;font-size:22px;margin:0"><i>${esc(phon(w))}</i></p><p class="sens">${SN?`${SN[1]?`${PREF[SN[1]]} + `:""}${esc(SN[0])}${/ ; /.test(SN[0])?`<small>Plusieurs sens possibles : la phrase tranche.</small>`:SN[1]?`<small>Le début ${SN[1]} est un petit mot collé devant.</small>`:""}`:`<small>Ce mot n'est pas encore dans le lexique : aidez-vous de la phrase.</small>`}</p>${nav?`<div class="strip" lang="he">${W.map((x,i)=>`<span class="w ${i==wi?"on":""}">${esc(x)}</span>`).join(" ")}</div>${cfr?`<p style="margin:0 0 10px">${esc(cfr)}</p>`:""}<div class="wnav"><button class="lk" id="wp" ${wi?"":"disabled"}>‹ Mot précédent</button><button class="lk" id="wn" ${wi<W.length-1?"":"disabled"}>Mot suivant ›</button></div>`:""}${nom?`<p class="note" style="margin:12px auto">Le Nom de quatre lettres ne se prononce pas : on lit « Adonaï » dans la prière, « Hachem » dans la conversation.</p>`:""}<div class="lets">${lets(w).map(c=>{const A=ALEF.find(x=>x[0]==(FIN[c]||c));return`<div><b>${c}</b>${esc(A[1])}<br>${LET[c]}</div>`}).join("")}</div><p style="text-align:center">Valeur numérique : <b>${gem(w)}</b></p><div class="qa" style="justify-content:center"><button class="lk" id="wo">Où ce mot revient-il ?</button><button class="lk" id="wc">Copier</button></div><div id="wr"></div>`);
-  dret=ret;if(ret)$("dlgc").querySelector(".ret").onclick=ret;$("wc").onclick=()=>copy(w);if(nav){$("wp").onclick=()=>openW(W,wi-1,cfr,ret);$("wn").onclick=()=>openW(W,wi+1,cfr,ret);const st=$("dlgc").querySelector(".strip"),on=st.querySelector(".on");st.scrollTop=on.offsetTop-st.offsetTop-40}
-  $("wo").onclick=async()=>{const q=bare(w).trim(),el=$("wr");el.innerHTML=`<p class="muted" id="ww">Recherche…</p>`;try{const R=await scan(q,true,n=>{if($("ww"))$("ww").textContent=`Lecture des livres : ${n} sur 39`});el.innerHTML=`<p>${R.tot?`Cette forme exacte apparaît dans <b>${R.tot}</b> verset${R.tot>1?"s":""} du Tanakh.${R.tot>40?" Voici les 40 premiers.":""}`:"Cette forme n'apparaît pas telle quelle dans le Tanakh."}</p>`+await hits(R.out.slice(0,40),q);el.onclick=e=>{const b=e.target.closest("[data-r]");if(b){const[a,c,v]=b.dataset.r.split(" ");openCh(a,+c,+v)}}}catch(e){el.innerHTML=OFFL}}}
-function openGl(i){const g=DICO[i];sheet(`<div class="muted">${DG[g.g]}</div><h2 style="margin:4px 0">${esc(g.t)}</h2><span class="big" lang="he">${hw(g.h)}</span><p class="ph" style="text-align:center;margin:0">${esc(phon(g.h))}</p><p style="font-size:18px">${esc(g.d)}</p>${g.f.length?`<button class="lk" id="gs">Chercher dans le Tanakh</button>`:""}`);
+function openW(W,wi,cfr,ret,ph){ctx={W,fr:cfr,ret,ph};const w0=W[wi],SN=sens(bare(w0).trim()),nav=W.length>1;const w=w0.replace(/[^\u05b0-\u05ea]/g,"").replace(/^\u05be+|\u05be+$/g,"").replace(/[\u05c3\u05c0]/g,""),nom=/^[ובכלמשה]*(יהוה|ייי|יי)$/.test(bare(w));
+  sheet(`${retb(ret)}<span class="big" lang="he">${esc(w)}</span><p style="text-align:center;font-size:22px;margin:0"><i>${/[\u05b0-\u05bb\u05c7]/.test(w)?esc(phon(w)):""}</i></p><p class="sens">${SN?`${SN[1]?`${PREF[SN[1]]} + `:""}${esc(SN[0])}${/ ; /.test(SN[0])?`<small>Plusieurs sens possibles : la phrase tranche.</small>`:SN[1]?`<small>Le début ${SN[1]} est un petit mot collé devant.</small>`:""}`:`<small>Ce mot n'est pas encore dans le lexique${nav?" : aidez-vous de la phrase":""}.</small>`}</p>${nav?`<div class="strip" lang="he">${W.map((x,i)=>`<span class="w ${i==wi?"on":""}">${esc(x)}</span>`).join(" ")}</div>${cfr?`<p style="margin:0 0 10px">${esc(cfr)}</p>`:""}<div class="wnav"><button class="lk" id="wp" ${wi?"":"disabled"}>‹ Mot précédent</button><button class="lk" id="wn" ${wi<W.length-1?"":"disabled"}>Mot suivant ›</button></div>`:""}${nom?`<p class="note" style="margin:12px auto">Le Nom de quatre lettres ne se prononce pas : on lit « Adonaï » dans la prière, « Hachem » dans la conversation.</p>`:""}<div class="lets">${lets(w).map(c=>{const A=ALEF.find(x=>x[0]==(FIN[c]||c));return`<div><b>${c}</b>${esc(A[1])}<br>${LET[c]}</div>`}).join("")}</div><p style="text-align:center">Valeur numérique : <b>${gem(w)}</b></p><div class="qa" style="justify-content:center"><button class="lk" id="wo">Où ce mot revient-il ?</button><button class="lk" id="wc">Copier</button>${phb(ph)}</div><div id="wr"></div>`);
+  pose(ret,ph);$("wc").onclick=()=>copy(w);if(nav){$("wp").onclick=()=>openW(W,wi-1,cfr,ret,ph);$("wn").onclick=()=>openW(W,wi+1,cfr,ret,ph);const st=$("dlgc").querySelector(".strip"),on=st.querySelector(".on");st.scrollTop=on.offsetTop-st.offsetTop-40}
+  $("wo").onclick=()=>occur(bare(w).trim(),true,$("wr"))}
+function openGl(i){const g=DICO[i];sheet(`<div class="muted">${DG[g.g]}</div><h2 style="margin:4px 0">${esc(g.t)}</h2><span class="big" lang="he">${hw(g.h)}</span><p class="ph" style="text-align:center;margin:0">${phw(g.h)}</p><p style="font-size:18px">${esc(g.d)}</p>${g.f.length?`<button class="lk" id="gs">Chercher dans le Tanakh</button>`:""}`);
   if($("gs"))$("gs").onclick=async()=>{history.go(-layers.length);setTimeout(()=>{location.hash="tanakh";bq=g.f[0];$("bq").value=bq;renderBooks();search(bq)},120)}}
 
 /* ---------- savoir ---------- */
