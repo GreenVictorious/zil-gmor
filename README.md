@@ -14,6 +14,7 @@
 - Hébreu du Tanakh et Bible du Rabbinat (1899) : domaine public, d'après Sefaria.
 - Haggada en hébreu : édition Daat, domaine public.
 - Lectures : données Hebcal (licence BSD).
-- Prières : les versets bibliques suivent la Bible du Rabbinat ; le reste est traduit pour l'application.
+- Prières, bénédictions et Maximes des Pères : E. Durlacher, *Rituel des prières journalières*, Paris, 1885, domaine public ([archive.org](https://archive.org/details/sederhathephilot00durluoft)). Versets bibliques : Bible du Rabbinat.
+- Traduits pour l'application, faute de version ancienne trouvée : Modé ani, la bénédiction des bougies, Chalom alékhem, Élie le prophète, la Haggada, les citations du Talmud.
 
 HTML, CSS et JavaScript simples, sans étape de construction. Après une modification des textes du Tanakh, changer le nom du cache dans `sw.js`.

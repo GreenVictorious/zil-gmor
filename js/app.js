@@ -124,7 +124,7 @@ function renderPrieres(){
 }
 async function fillPr(x){const p=PR[x.dataset.k],b=x.querySelector(".pb");if(b.dataset.ok)return;let H=p.he,F=p.fr;
   if(p.ref){b.innerHTML=`<p class="muted">Chargement…</p>`;try{const[a,c]=p.ref.split(" "),t=await book(a);H=t.h[c-1];F=t.f[c-1]}catch(e){b.innerHTML=OFFL;return}}
-  b.dataset.ok=1;b.innerHTML=(p.n?`<p class="note">${esc(p.n)}</p>`:"")+lines(H,F)+(p.x?`<p class="note">${esc(p.x)}</p>`:"")+`<p class="small muted">${p.ref?"Traduction : Bible du Rabbinat.":p.src?`Traduction : Bible du Rabbinat (${esc(p.src)}).`:"Traduction propre à l'application."}</p>`}
+  b.dataset.ok=1;b.innerHTML=(p.n?`<p class="note">${esc(p.n)}</p>`:"")+lines(H,F)+(p.x?`<p class="note">${esc(p.x)}</p>`:"")+`<p class="small muted">${p.ref?"Traduction : Bible du Rabbinat.":p.src?`Traduction : ${esc(p.src)}.`:"Traduction propre à l'application."}</p>`}
 const OFFL=`<p class="card">Ce texte n'a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>`;
 
 /* ---------- rites ---------- */
