@@ -16,5 +16,6 @@
 - Lectures : données Hebcal (licence BSD).
 - Prières, bénédictions et Maximes des Pères : E. Durlacher, *Rituel des prières journalières*, Paris, 1885, domaine public ([archive.org](https://archive.org/details/sederhathephilot00durluoft)). Versets bibliques : Bible du Rabbinat.
 - Traduits pour l'application, faute de version ancienne trouvée : Modé ani, la bénédiction des bougies, Chalom alékhem, Élie le prophète, la Haggada, les citations du Talmud.
+- Sens des mots (`js/lexique.js`) : rédigé pour l'application, à partir de la forme sans voyelles.
 
 HTML, CSS et JavaScript simples, sans étape de construction. Après une modification des textes du Tanakh, changer le nom du cache dans `sw.js`.

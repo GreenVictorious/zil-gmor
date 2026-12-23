@@ -123,3 +123,14 @@ footer{font-size:14px;color:var(--mute);padding:28px max(5vw,16px) 12px;max-widt
 @media(max-width:420px){.tl .it{grid-template-columns:minmax(0,1fr);gap:0}.ldet .big{font-size:92px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes fl{50%{transform:scale(.94,1.06)}}.fl{animation:fl 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+
+/* texte tactile */
+.ph .w{text-decoration:underline dotted color-mix(in srgb,var(--tek) 55%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.pl .ph,.vs .ph{margin-bottom:8px}
+.w.on{background:color-mix(in srgb,var(--tek) 24%,transparent)}
+[data-line] .fr,.qfr{cursor:pointer;border-radius:8px}[data-line] .fr:active,.qfr:active{background:color-mix(in srgb,var(--tek) 12%,transparent)}
+.pl{border-radius:10px;margin:0 -8px;padding:7px 8px}
+.tip{font-size:14px;color:var(--mute);margin:6px 0}
+.sens{text-align:center;font:600 21px/1.35 var(--he);margin:10px 0 2px}.sens small{display:block;font:400 14px/1.4 inherit;font-family:inherit;color:var(--mute)}
+.strip{direction:rtl;text-align:right;font-size:23px;line-height:1.85;background:var(--card);border-radius:12px;padding:8px 14px;margin:14px 0 6px;max-height:190px;overflow:auto}
+.wnav{display:flex;justify-content:space-between;gap:10px}
