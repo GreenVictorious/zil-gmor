@@ -238,8 +238,206 @@ Mikvé|מִקְוֶה|m|Bain rituel d'eau de pluie ou de source.|
 Kabbale|קַבָּלָה|m|La « réception » : tradition mystique juive.|
 Daf yomi|דַּף יוֹמִי|m|Une page de Talmud par jour, la même partout dans le monde. Le cycle dure un peu moins de sept ans et demi.|
 Bar-mitsva, bat-mitsva|בַּר מִצְוָה|m|Majorité religieuse, à 13 ans pour les garçons, 12 ans pour les filles.|
-Machia'h|מָשִׁיחַ|m|« L'oint » : le Messie, descendant de David, dont on espère le règne de paix.|`.split("\n").map(l=>{const[t,h,g,d,f]=l.split("|");return{t,h,g,d,f:f?f.split(","):[]}});
-const DG={p:"Personnages",l:"Lieux et peuples",m:"Mots du judaïsme"};
+Machia'h|מָשִׁיחַ|m|« L'oint » : le Messie, descendant de David, dont on espère le règne de paix.|
+L'Éternel|יְהוָה|b|Traduction du Nom de quatre lettres, qu'on ne prononce pas. On lit « Adonaï » dans la prière et « Hachem », le Nom, dans la conversation.|Éternel,Eternel
+Dieu|אֱלֹהִים|b|« Élohim » en hébreu. La tradition y entend Dieu comme juge et créateur, tandis que le Nom de quatre lettres dit sa miséricorde.|Dieu,Divinité
+Seigneur|אֲדֹנָי|b|« Adonaï », « mon Seigneur » : le mot que l'on dit à la place du Nom.|Seigneur
+Tout-Puissant|שַׁדַּי|b|« Chaddaï », nom sous lequel Dieu se fait connaître aux patriarches. Ses lettres figurent sur la mezouza.|Tout-Puissant
+Très-Haut|עֶלְיוֹן|b|« Élyon », nom de Dieu qu'emploie déjà Melkisédec, roi de Salem, en bénissant Abraham.|Très-Haut
+Cebaot|צְבָאוֹת|b|« Des armées » : l'Éternel maître des armées du ciel.|Cebaot,Tsevaot,Éternel-Cebaot,Dieu-Cebaot
+Israël|יִשְׂרָאֵל|l|Nom donné à Jacob après sa lutte avec l'ange, puis au peuple issu de ses fils et à sa terre.|Israël,Israélites,Israélite
+Juda|יְהוּדָה|l|Quatrième fils de Jacob et de Léa. Sa tribu donna la lignée de David, puis le royaume du Sud et le mot « juif ».|Juda,Judéens,Judéen,Judée
+Hébreux|עִבְרִים|l|Le nom des descendants d'Abraham dans la bouche des étrangers. On le rattache à Éber, ou à « celui qui vient de l'autre rive ».|Hébreux,Hébreu
+Égypte|מִצְרַיִם|l|« Mitsraïm ». Israël y fut esclave, et en sortit. Chaque séder invite à se voir soi-même sorti d'Égypte.|Égypte,Egypte,Égyptiens,Égyptien,Egyptiens,Egyptien
+Adam|אָדָם|p|Le premier homme, tiré de la terre, « adama » en hébreu.|Adam
+Ève|חַוָּה|p|La première femme. Son nom, 'Hava, est rattaché au mot « vivant ».|Ève,Eve
+Caïn|קַיִן|p|Fils aîné d'Adam et Ève, laboureur. Il tue son frère Abel et devient errant.|Caïn
+Abel|הֶבֶל|p|Second fils d'Adam et Ève, berger, tué par son frère Caïn. Son nom signifie « souffle ».|Abel
+Noé|נֹחַ|p|Homme juste en son temps. Il bâtit l'arche et survit au Déluge avec les siens.|Noé
+Sem|שֵׁם|p|Fils de Noé, ancêtre d'Abraham.|Sem
+Cham|חָם|p|Fils de Noé, père de Canaan.|Cham
+Japhet|יֶפֶת|p|Fils de Noé, ancêtre de peuples du nord et des îles.|Japhet
+Loth|לוֹט|p|Neveu d'Abraham. Il s'établit à Sodome et échappe à sa destruction.|Loth,Lot
+Agar|הָגָר|p|Servante égyptienne de Sarah, mère d'Ismaël. Un ange la secourt au désert.|Agar
+Ismaël|יִשְׁמָעֵאל|p|Fils d'Abraham et d'Agar. Son nom signifie « Dieu entendra ».|Ismaël,Ismaélites
+Éliézer|אֱלִיעֶזֶר|p|Serviteur d'Abraham. Un fils de Moïse porte aussi ce nom, « mon Dieu est une aide ».|Eliézer,Éliézer
+Laban|לָבָן|p|Frère de Rébecca, père de Rachel et de Léa. Il fit travailler Jacob vingt ans.|Laban
+Ésaü|עֵשָׂו|p|Jumeau de Jacob, chasseur. Il céda son droit d'aînesse pour un plat de lentilles. Ancêtre d'Édom.|Ésaü,Esaü
+Ruben|רְאוּבֵן|p|Premier-né de Jacob et de Léa, ancêtre d'une tribu établie à l'est du Jourdain.|Ruben,Rubénites
+Siméon|שִׁמְעוֹן|p|Deuxième fils de Jacob et de Léa, ancêtre d'une tribu du sud.|Siméon
+Lévi|לֵוִי|p|Troisième fils de Jacob et de Léa. Moïse, Aaron et Miriam sont de sa tribu, vouée au service du sanctuaire.|Lévi
+Dan|דָּן|l|Fils de Jacob et de Bilha, tribu de Samson, et ville de l'extrême nord : « de Dan à Bersabée ».|Dan
+Nephtali|נַפְתָּלִי|p|Fils de Jacob et de Bilha, ancêtre d'une tribu de Galilée.|Nephtali
+Gad|גָּד|p|Fils de Jacob et de Zilpa, ancêtre d'une tribu de Transjordanie. Un prophète du temps de David porte aussi ce nom.|Gad
+Asher|אָשֵׁר|p|Fils de Jacob et de Zilpa. Son nom évoque le bonheur, et sa terre était riche en huile.|Aser,Asher
+Issachar|יִשָּׂשכָר|p|Fils de Jacob et de Léa. La tradition fait de sa tribu celle de l'étude.|Issachar
+Zabulon|זְבוּלוּן|p|Fils de Jacob et de Léa. Sa tribu, dit la tradition, commerçait et soutenait l'étude d'Issachar.|Zabulon
+Benjamin|בִּנְיָמִין|p|Dernier fils de Jacob. Rachel mourut en lui donnant naissance. Le roi Saül est de sa tribu.|Benjamin,Benjamites,Benjamite
+Dina|דִּינָה|p|Fille de Jacob et de Léa, au centre du drame de Sichem.|Dina
+Tamar|תָּמָר|p|Belle-fille de Juda et mère de Péreç, ancêtre de David. Une fille de David porte le même nom.|Thamar,Tamar
+Putiphar|פּוֹטִיפַר|p|Officier de Pharaon, maître de Joseph en Égypte.|Putiphar
+Éphraïm|אֶפְרַיִם|p|Second fils de Joseph, que Jacob bénit avant son aîné. Son nom désigne souvent le royaume du Nord.|Ephraïm,Éphraïm
+Manassé|מְנַשֶּׁה|p|Fils aîné de Joseph et ancêtre d'une tribu. Un roi de Juda porte aussi ce nom.|Manassé
+Jéthro|יִתְרוֹ|p|Prêtre de Madian et beau-père de Moïse. Il lui conseille de partager la charge de juger.|Jéthro
+Séphora|צִפֹּרָה|p|Fille de Jéthro et épouse de Moïse.|Séphora
+Éléazar|אֶלְעָזָר|p|Fils d'Aaron, il lui succède comme grand prêtre.|Eléazar,Éléazar
+Phinéas|פִּינְחָס|p|Fils d'Éléazar et petit-fils d'Aaron. Une paracha porte son nom. Un fils d'Héli s'appelle aussi ainsi.|Phinéas
+Coré|קֹרַח|p|Lévite, cousin de Moïse. Il conteste son autorité, et la terre l'engloutit.|Coré
+Caleb|כָּלֵב|p|L'un des douze explorateurs. Seul avec Josué, il croit que le peuple peut entrer dans le pays.|Caleb
+Balaam|בִּלְעָם|p|Devin appelé pour maudire Israël, et qui le bénit : « Qu'elles sont belles tes tentes, Jacob ! »|Balaam
+Balak|בָּלָק|p|Roi de Moab, il engage Balaam pour maudire Israël.|Balak
+Amalec|עֲמָלֵק|l|Peuple qui attaqua les plus faibles à la sortie d'Égypte. On lit « souviens-toi » avant Pourim.|Amalec,Amalécites,Amalécite
+Gédéon|גִּדְעוֹן|p|Juge d'Israël. Avec trois cents hommes, il met en fuite les Madianites. On l'appelle aussi Jérubbaal.|Gédéon,Jérubbaal
+Jephté|יִפְתָּח|p|Juge d'Israël, vainqueur des Ammonites. Son vœu imprudent coûte cher à sa fille.|Jephté
+Samson|שִׁמְשׁוֹן|p|Juge d'Israël, nazir d'une force prodigieuse, trahi par Dalila.|Samson
+Dalila|דְּלִילָה|p|Elle arrache à Samson le secret de sa force et le livre aux Philistins.|Dalila
+Noémi|נָעֳמִי|p|Belle-mère de Ruth, de Bethléem. Elle rentre de Moab veuve et sans enfants.|Noémi
+Booz|בֹּעַז|p|Propriétaire de Bethléem, il épouse Ruth. David est leur arrière-petit-fils.|Booz
+'Hanna|חַנָּה|p|Mère de Samuel. Sa prière à voix basse a servi de modèle à la Amida.|Hanna,Anne
+Héli|עֵלִי|p|Grand prêtre à Silo, il élève le jeune Samuel.|Héli
+Saül|שָׁאוּל|p|Premier roi d'Israël, de la tribu de Benjamin. Il meurt au mont Ghilboa.|Saül
+Jonathan|יְהוֹנָתָן|p|Fils de Saül et ami fidèle de David.|Jonathan
+Goliath|גָּלְיָת|p|Géant philistin de Gath, abattu par la fronde de David.|Goliath
+Jessé|יִשַׁי|p|Père de David, de Bethléem.|Jessé,Isaï
+Mikhal|מִיכַל|p|Fille de Saül et épouse de David.|Mikhal
+Abigaïl|אֲבִיגַיִל|p|Femme avisée, elle détourne David de la vengeance puis devient son épouse.|Abigaïl
+Bethsabée|בַּת שֶׁבַע|p|Épouse d'Urie, puis de David. Mère de Salomon.|Bethsabée
+Urie|אוּרִיָּה|p|Officier hittite de David, que le roi envoie à la mort.|Urie
+Nathan|נָתָן|p|Prophète à la cour de David. Il lui reproche sa faute par une parabole : « Cet homme, c'est toi ! »|Nathan
+Joab|יוֹאָב|p|Neveu de David et chef de son armée.|Joab
+Abner|אַבְנֵר|p|Chef de l'armée de Saül.|Abner
+Absalon|אַבְשָׁלוֹם|p|Fils de David, révolté contre son père, qui le pleure : « Mon fils Absalon ! »|Absalon
+Adonias|אֲדֹנִיָּה|p|Fils de David, il dispute le trône à Salomon.|Adonias
+Hiram|חִירָם|p|Roi de Tyr, il fournit le bois de cèdre pour le Temple de Salomon.|Hiram
+Roboam|רְחַבְעָם|p|Fils de Salomon. Sa dureté provoque la division du royaume.|Roboam
+Jéroboam|יָרָבְעָם|p|Premier roi du royaume du Nord. Il dresse des veaux d'or à Béthel et à Dan.|Jéroboam
+Achab|אַחְאָב|p|Roi d'Israël, époux de Jézabel et adversaire du prophète Élie.|Achab
+Jézabel|אִיזֶבֶל|p|Princesse de Sidon et reine d'Israël. Elle répand le culte de Baal.|Jézabel
+Naboth|נָבוֹת|p|Propriétaire d'une vigne que convoitait Achab. Jézabel le fit mourir.|Naboth
+Élisée|אֱלִישָׁע|p|Prophète, disciple et successeur d'Élie.|Élisée,Elisée
+Jéhu|יֵהוּא|p|Roi d'Israël qui renverse la maison d'Achab.|Jéhu
+Athalie|עֲתַלְיָה|p|Reine de Juda. Elle prend le pouvoir en massacrant la famille royale.|Athalie
+Josaphat|יְהוֹשָׁפָט|p|Roi de Juda. Il établit des juges dans tout le pays.|Josaphat
+Ézéchias|חִזְקִיָּהוּ|p|Roi de Juda au temps d'Isaïe. Il réforme le culte et résiste aux Assyriens.|Ezéchias,Ézéchias
+Josias|יֹאשִׁיָּהוּ|p|Roi de Juda. Sous son règne, on retrouve un livre de la Torah dans le Temple.|Josias
+Sédécias|צִדְקִיָּהוּ|p|Dernier roi de Juda, déporté à Babylone.|Sédécias
+Nabuchodonosor|נְבוּכַדְנֶאצַּר|p|Roi de Babylone, il détruit le premier Temple en 586 avant l'ère commune et exile Juda.|Nabuchodonosor
+Ézéchiel|יְחֶזְקֵאל|p|Prophète de l'exil à Babylone. On lui doit la vision du char et celle des ossements desséchés.|Ezéchiel,Ézéchiel
+Daniel|דָּנִיֵּאל|p|Exilé à la cour de Babylone, interprète des songes, sauvé de la fosse aux lions.|Daniel
+Jonas|יוֹנָה|p|Prophète avalé par un grand poisson pour avoir fui sa mission. On lit son livre à Kippour.|Jonas
+Job|אִיּוֹב|p|Homme juste frappé par le malheur. Son livre demande pourquoi l'innocent souffre.|Job
+Baruch|בָּרוּךְ|p|Scribe et compagnon de Jérémie.|Baruch
+Cyrus|כּוֹרֶשׁ|p|Roi de Perse. En 538 avant l'ère commune, il permet aux exilés de rentrer et de rebâtir le Temple.|Cyrus
+Darius|דָּרְיָוֶשׁ|p|Nom de rois de Perse. Sous Darius Ier, le second Temple est achevé.|Darius
+Zorobabel|זְרֻבָּבֶל|p|Descendant de David, il conduit le retour de Babylone et la reconstruction du Temple.|Zorobabel
+Ezra|עֶזְרָא|p|Prêtre et scribe. Il ramène des exilés et lit la Torah devant tout le peuple.|Ezra,Esdras
+Néhémie|נְחֶמְיָה|p|Échanson du roi de Perse, il relève les murailles de Jérusalem.|Néhémie
+Mardochée|מָרְדֳּכַי|p|Cousin d'Esther, il l'a élevée. Il refuse de se prosterner devant Aman.|Mardochée
+Aman|הָמָן|p|Ministre d'Assuérus, il veut exterminer les Juifs de Perse. On couvre son nom de bruit à Pourim.|Aman,Haman
+Assuérus|אֲחַשְׁוֵרוֹשׁ|p|Roi de Perse dans le livre d'Esther.|Assuérus
+Vachti|וַשְׁתִּי|p|Reine de Perse, répudiée pour avoir refusé de paraître devant le roi.|Vasthi,Vachti,Vasti
+Assaph|אָסָף|p|Lévite, chantre du temps de David. Douze psaumes portent son nom.|Assaph
+Satan|שָׂטָן|b|« L'adversaire », « l'accusateur » : dans le livre de Job, un membre de la cour céleste, soumis à Dieu.|Satan
+Jourdain|יַרְדֵּן|l|Fleuve qui descend de l'Hermon à la mer Morte. Israël le traverse à pied sec avec Josué.|Jourdain
+Éden|עֵדֶן|l|Le jardin où sont placés Adam et Ève. Le mot évoque le délice.|Eden,Éden
+Ararat|אֲרָרָט|l|Région des montagnes où l'arche de Noé s'arrête.|Ararat
+Our|אוּר כַּשְׂדִּים|l|Our en Chaldée, ville d'où part la famille d'Abraham.|Our-Kasdim
+Sodome et Gomorrhe|סְדֹם וַעֲמֹרָה|l|Villes détruites pour leur cruauté. Abraham avait plaidé pour elles.|Sodome,Gomorrhe
+Sichem|שְׁכֶם|l|Première étape d'Abraham en Canaan, l'actuelle Naplouse. Joseph y est enterré.|Sichem
+Bethléem|בֵּית לֶחֶם|l|« La maison du pain ». Ville de Ruth et de David, près du tombeau de Rachel.|Bethléem
+Bersabée|בְּאֵר שֶׁבַע|l|« Le puits du serment », limite sud du pays, où vécurent les patriarches.|Bersabée
+Jéricho|יְרִיחוֹ|l|Première ville prise par Josué, au son des chofars.|Jéricho
+Ghilgal|גִּלְגָּל|l|Premier campement d'Israël à l'ouest du Jourdain.|Ghilgal
+Silo|שִׁלֹה|l|Lieu du sanctuaire avant Jérusalem, où 'Hanna vint prier.|Silo
+Samarie|שֹׁמְרוֹן|l|Capitale du royaume du Nord, prise par les Assyriens vers 722 avant l'ère commune.|Samarie
+Galaad|גִּלְעָד|l|Région montagneuse à l'est du Jourdain, connue pour son baume.|Galaad
+Basan|בָּשָׁן|l|Plateau fertile au nord-est du Jourdain, royaume d'Og.|Basan
+Carmel|כַּרְמֶל|l|Montagne au bord de la mer, où Élie affronta les prophètes de Baal.|Carmel
+Hermon|חֶרְמוֹן|l|Haute montagne du nord, d'où naît le Jourdain.|Hermon
+Liban|לְבָנוֹן|l|Montagnes du nord, célèbres pour leurs cèdres, qui servirent au Temple.|Liban
+Moab|מוֹאָב|l|Royaume à l'est de la mer Morte. Pays de Ruth.|Moab,Moabites,Moabite
+Ammon|עַמּוֹן|l|Peuple à l'est du Jourdain, issu de Loth. Sa capitale Rabba est l'actuelle Amman.|Ammon,Ammonites,Ammonite
+Édom|אֱדוֹם|l|Pays des descendants d'Ésaü, au sud de la mer Morte. Le mot évoque le rouge.|Édom,Edom,Édomites,Edomites,Iduméens
+Séir|שֵׂעִיר|l|Montagne du pays d'Édom.|Séir
+Madian|מִדְיָן|l|Peuple du désert, issu d'Abraham. Moïse s'y réfugie et s'y marie.|Madian,Madianites,Madianite
+Aram, la Syrie|אֲרָם|l|Pays des Araméens, au nord-est d'Israël, autour de Damas. Leur langue est celle d'une grande partie du Talmud.|Aram,Syrie,Syriens,Syrien,Araméens,Araméen
+Damas|דַּמֶּשֶׂק|l|Capitale des Araméens, une des plus anciennes villes habitées.|Damas
+Assyrie|אַשּׁוּר|l|Empire du nord de la Mésopotamie. Il détruit le royaume du Nord vers 722 avant l'ère commune.|Assyrie,Assyriens,Assyrien,Achour
+Ninive|נִינְוֵה|l|Grande ville d'Assyrie, où Jonas est envoyé et qui se repent.|Ninive
+Chaldéens|כַּשְׂדִּים|l|Peuple du sud de la Mésopotamie, maître de Babylone au temps de Nabuchodonosor.|Chaldéens,Chaldéen,Chaldée
+Perse|פָּרַס|l|Empire de Cyrus, où se déroule l'histoire d'Esther.|Perse,Perses
+Médie|מָדַי|l|Pays des Mèdes, voisin et associé de la Perse.|Médie,Mèdes
+Suse|שׁוּשַׁן|l|Résidence des rois de Perse, cadre du livre d'Esther.|Suse
+Tyr et Sidon|צֹר וְצִידוֹן|l|Ports phéniciens au nord d'Israël, riches de leur commerce.|Tyr,Sidon,Sidoniens
+Gaza|עַזָּה|l|L'une des cinq villes des Philistins, où meurt Samson.|Gaza
+Euphrate|פְּרָת|l|Grand fleuve de Mésopotamie, l'un des quatre fleuves de l'Éden.|Euphrate
+Nil|יְאֹר|l|Le fleuve d'Égypte. La mère de Moïse y dépose le berceau de son fils.|Nil
+Éthiopie|כּוּשׁ|l|« Kouch », pays au sud de l'Égypte.|Ethiopie,Éthiopie
+Cananéens|כְּנַעֲנִי|l|Habitants du pays de Canaan avant Israël.|Cananéens,Cananéen
+Amorréens|אֱמֹרִי|l|L'un des peuples du pays de Canaan. Leurs rois Sihôn et Og furent vaincus par Moïse.|Amorréens,Amorréen
+Hittites|חִתִּי|l|Les « fils de Heth ». Abraham leur achète la grotte de Makhpéla.|Héthéens,Héthéen,Hittites,Hittite
+Jébuséens|יְבוּסִי|l|Habitants de Jérusalem avant que David ne prenne la ville.|Jébuséens,Jébuséen
+Baal|בַּעַל|b|Dieu cananéen de l'orage. Le mot signifie « maître ». Les prophètes combattent son culte.|Baal,Bealim
+Astarté|עַשְׁתֹּרֶת|b|Déesse cananéenne, souvent nommée avec Baal.|Astarté,Achéra,Achêra
+Cheol|שְׁאוֹל|b|Le séjour des morts, sous la terre.|Cheol
+Pâque|פֶּסַח|b|Pessa'h, fête de la sortie d'Égypte. Le mot évoque Dieu « passant par-dessus » les maisons d'Israël.|Pâque,Pessa'h
+Souccot|סֻכּוֹת|b|Fête des Cabanes, en souvenir du désert. C'est aussi le nom de deux lieux de la Bible.|Souccot,fête des Tentes,fête des Cabanes
+Chavouot|שָׁבוּעוֹת|b|Fête des Semaines, sept semaines après Pessa'h. On y célèbre le don de la Torah.|Chavouot,fête des Semaines
+Kippour|יוֹם כִּפּוּר|b|Jour de l'expiation, le plus solennel de l'année, passé dans le jeûne et la prière.|Kippour
+Roch Hachana|רֹאשׁ הַשָּׁנָה|m|Nouvel an juif et jour du jugement, marqué par la sonnerie du chofar.|Roch Hachana
+'Hanoucca|חֲנֻכָּה|m|Fête des lumières, qui rappelle la réinauguration du Temple par les Maccabées.|'Hanoucca
+Pourim|פּוּרִים|b|Fête du salut des Juifs de Perse. « Pour » signifie « sort » : Aman avait tiré au sort le jour du massacre.|Pourim
+Jubilé|יוֹבֵל|b|La cinquantième année : les esclaves sont libérés et les terres reviennent à leurs familles.|Jubilé,jubilé
+Torah|תּוֹרָה|b|« Enseignement ». Les cinq livres de Moïse et, au sens large, tout l'enseignement juif, écrit et oral.|Torah,Loi
+Tanakh|תַּנַ״ךְ|m|La Bible hébraïque. Le mot assemble les initiales de Torah, Neviim (Prophètes) et Ketouvim (Écrits).|Tanakh
+Alliance|בְּרִית|b|L'engagement entre Dieu et Noé, Abraham, puis tout Israël. La circoncision en est le signe pour les descendants d'Abraham.|alliance,Alliance
+Tente d'assignation|אֹהֶל מוֹעֵד|b|La « Tente de la rencontre », où Dieu parle à Moïse au désert.|Tente d’assignation,Tente d'assignation,tente d'assignation,tente d’assignation
+Tabernacle|מִשְׁכָּן|b|« Michkan », la demeure : sanctuaire démontable construit au désert selon les plans donnés à Moïse.|Tabernacle,tabernacle,Michkan
+Temple|בֵּית הַמִּקְדָּשׁ|b|Le sanctuaire de Jérusalem. Le premier fut bâti par Salomon, le second au retour de Babylone. Il fut détruit en l'an 70.|Temple
+Sanctuaire|מִקְדָּשׁ|b|Le lieu saint, au désert puis à Jérusalem : « Ils me construiront un sanctuaire, et je résiderai au milieu d'eux. »|Sanctuaire,sanctuaire
+Saint des saints|קֹדֶשׁ הַקֳּדָשִׁים|b|La partie la plus sacrée du sanctuaire. Seul le grand prêtre y entrait, à Kippour.|Saint des saints,saint des saints
+Autel|מִזְבֵּחַ|b|Lieu des offrandes. Noé et les patriarches en élèvent déjà.|autel,autels
+Holocauste|עֹלָה|b|Offrande entièrement brûlée sur l'autel. Le mot hébreu, « ola », signifie « ce qui monte ».|holocauste,holocaustes
+Sacrifice|קָרְבָּן|b|Le mot hébreu « korban » vient d'une racine qui signifie « approcher ». Depuis la fin du Temple, la prière en tient lieu.|sacrifice,sacrifices
+Encens|קְטֹרֶת|b|Mélange d'aromates brûlé matin et soir sur l'autel d'or.|encens
+Prêtre|כֹּהֵן|b|« Cohen » : descendant d'Aaron, chargé du service au sanctuaire. Les cohanim bénissent encore l'assemblée.|prêtre,prêtres,pontife,pontifes,grand prêtre,Cohen,cohanim,cohen
+Prophète|נָבִיא|b|Celui qui porte la parole de Dieu. Le Talmud compte quarante-huit prophètes et sept prophétesses.|prophète,prophètes,Prophètes,prophétesse
+Patriarches|אָבוֹת|b|Abraham, Isaac et Jacob, les pères du peuple d'Israël.|patriarche,patriarches,Patriarches
+Matriarches|אִמָּהוֹת|b|Sarah, Rébecca, Rachel et Léa, les mères du peuple d'Israël.|matriarche,matriarches
+Juges|שׁוֹפְטִים|b|Les chefs qui délivrent Israël entre Josué et la royauté : Débora, Gédéon, Samson…|Juges
+Nazir|נָזִיר|b|Personne consacrée par un vœu. Elle s'abstient de vin et ne se coupe pas les cheveux.|nazir,naziréen,Nazir,Naziréen
+Chérubins|כְּרוּבִים|b|Êtres ailés. Ils gardent l'Éden, et deux d'entre eux, en or, surmontent l'Arche.|chérubins,chérubin,Chérubins
+Séraphins|שְׂרָפִים|b|Êtres de feu à six ailes, que voit Isaïe. Ils proclament « Saint, saint, saint ».|séraphins,séraphin
+Ange|מַלְאָךְ|b|« Malakh », messager. Le même mot désigne un envoyé humain ou céleste.|ange,anges
+Déluge|מַבּוּל|b|Les eaux qui recouvrent la terre au temps de Noé. L'arc-en-ciel scelle ensuite l'alliance.|Déluge,déluge
+Manne|מָן|b|Pain venu du ciel pendant les quarante ans du désert. Elle tombait en double la veille du chabbat.|manne
+Azyme|מַצָּה|b|Pain sans levain, la matsa, mangé à Pessa'h en souvenir du départ précipité d'Égypte.|azyme,azymes,matsa,matsot
+Circoncision|בְּרִית מִילָה|b|Signe de l'alliance, pratiqué au huitième jour.|circoncision
+Prémices|בִּכּוּרִים|b|Les premiers fruits, apportés au Temple.|prémices
+Dîme|מַעֲשֵׂר|b|Le dixième des récoltes, donné aux Lévites et aux pauvres.|dîme,dîmes
+Éphod|אֵפוֹד|b|Vêtement du grand prêtre, porté avec le pectoral aux douze pierres.|éphod
+Ourim et Toummim|אוּרִים וְתֻמִּים|b|Objets placés dans le pectoral du grand prêtre, par lesquels on consultait Dieu.|Ourim,Toummim,ourim,toummim,Oûrim,Toummîm
+Idoles|אֱלִילִים|b|Images ou faux dieux dont la Torah interdit le culte.|idole,idoles,idolâtrie
+Oint|מָשִׁיחַ|b|Consacré par l'huile, comme les rois et les prêtres. Le mot hébreu a donné « Messie ».|oint,Messie
+Psaume|תְּהִלִּים|b|Poème de prière. Le livre des Psaumes en compte cent cinquante, dont beaucoup sont attribués à David.|psaume,psaumes,Psaume,Psaumes
+Hallel|הַלֵּל|m|Psaumes 113 à 118, chantés aux fêtes et à la nouvelle lune.|Hallel
+Alléluia|הַלְלוּיָהּ|b|« Louez Yah », louez l'Éternel.|Alléluia
+Tables de la Loi|לוּחוֹת הַבְּרִית|b|Les deux pierres portant les Dix Paroles. Moïse brise les premières devant le veau d'or.|tables de l'alliance,tables de l’alliance,Tables de la Loi,tables de la Loi
+Veau d'or|עֵגֶל הַזָּהָב|b|Idole fondue au pied du Sinaï pendant que Moïse était sur la montagne.|veau d'or,veau d’or
+Buisson ardent|סְנֶה|b|Buisson qui brûle sans se consumer. Dieu y appelle Moïse.|buisson ardent
+Séder|סֵדֶר|m|« Ordre » : le repas des premiers soirs de Pessa'h, mené selon quatorze étapes.|séder,Séder
+Omer|עֹמֶר|b|Mesure d'orge offerte au lendemain de Pessa'h. On compte ensuite quarante-neuf jours jusqu'à Chavouot.|Omer
+Amida|עֲמִידָה|m|La grande prière, dite debout et à voix basse trois fois par jour.|Amida
+Chema|שְׁמַע|b|« Écoute, Israël » : l'affirmation de l'unité de Dieu, dite matin et soir.|Chema
+Kaddich|קַדִּישׁ|m|Louange en araméen qui sanctifie le nom de Dieu, dite aussi par les endeuillés.|Kaddich
+Havdala|הַבְדָּלָה|m|« Séparation » : la cérémonie qui clôt le chabbat, avec le vin, les aromates et la flamme.|Havdala,havdala
+Rabbi Akiva|רַבִּי עֲקִיבָא|p|Grand maître du début du IIe siècle, qui commença à étudier vers quarante ans, dit la tradition.|Akiva
+Hillel|הִלֵּל|p|Maître du Ier siècle avant l'ère commune, connu pour sa douceur. « Ce que tu détestes, ne le fais pas à ton prochain. »|Hillel
+Chammaï|שַׁמַּאי|p|Contemporain de Hillel, plus rigoureux. Leurs écoles débattent dans tout le Talmud.|Chammaï`.split("\n").map(l=>{const[t,h,g,d,f]=l.split("|");return{t,h,g,d,f:f?f.split(","):[]}});
+/* autres formes des mots du judaïsme ; sans forme donnée, le titre lui-même */
+const FORMES={"Chabbat":"chabbat,Shabbat,Sabbat,sabbat,sabbats,Sabbats","Paracha":"paracha,Paracha,parachiot","Mitsva":"mitsva,mitsvot","Mezouza":"mezouza,mezouzot","Séfarade":"séfarade,séfarades,Séfarades","Achkénaze":"achkénaze,achkénazes,Achkénazes","Tefilines":"tefilines,Tefilines,tefillin,phylactères","Chofar":"chofar,chofars,Chofar","Prophète":"prophétie,prophéties"};
+DICO.forEach(g=>{const x=FORMES[g.t];if(x)g.f.push(...x.split(","));if(!g.f.length)g.f=g.t.split(", ").flatMap(t=>[t,t.toLowerCase()]);g.f=[...new Set(g.f.flatMap(f=>[f,f.replace(/'/g,"’"),f.replace(/’/g,"'")]))]});
+const DG={p:"Personnages",l:"Lieux et peuples",b:"Mots de la Bible",m:"Mots du judaïsme"};
 
 const QZ=[
 ["Combien de livres compte le Tanakh selon le décompte traditionnel ?",["5","24","39","73"],1,"Vingt-quatre. On arrive à 39 en séparant Samuel, Rois, Chroniques, Ezra-Néhémie et les douze petits prophètes."],

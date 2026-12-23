@@ -160,3 +160,8 @@ body{touch-action:manipulation}
 .top .lp{position:absolute;top:0;right:0;border:0}.hero>.lp{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(5vw,16px);border:0;background:rgb(255 255 255/.92);color:#14182a;z-index:2}
 .bulle{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:12px;z-index:30;box-shadow:0 8px 28px rgb(0 0 0/.3)}.bulle span{flex:1}.bulle button{border:0;border-radius:99px;min-height:44px;padding:0 16px;background:#ffd98a;color:#14182a;font-weight:600}
 .vs .vn{position:relative;display:inline-block}.vs .vn::after{content:"";position:absolute;inset:-12px -8px -12px -16px}
+/* mots du dictionnaire */
+.gl{cursor:pointer;text-decoration:underline dotted light-dark(#b27a12,#e8bd5c);text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px}.gl.rep{text-decoration:none}
+.top .gl{text-decoration-color:#ffd98a}.hero .gl{text-decoration-color:currentColor}
+.gl.on,.gl:active{background:color-mix(in srgb,var(--tek) 24%,transparent)}
+.bulle u{text-decoration:underline dotted #d9a441;text-decoration-thickness:2px;text-underline-offset:4px}
