@@ -303,7 +303,9 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   if(t.closest(".pl,.qhe,.ph,.qfr"))openL(L.dataset.line,texte(L))});
 /* un mot français : dictionnaire de l'application, puis Wiktionnaire */
 const dict=store.get("dict",{});
-async function wikt(w){const r=await fetch("https://fr.wiktionary.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&disableeditsection=1&disabletoc=1&origin=*&page="+encodeURIComponent(w));
+/* le Wiktionnaire limite le débit : on réessaie un peu plus tard */
+async function wm(u){for(let i=0;;i++){try{const r=await fetch(u);if(r.status!=429||i>2)return r}catch(e){if(i>2)throw e}await new Promise(z=>setTimeout(z,1000*(i+1)))}}
+async function wikt(w){const r=await wm("https://fr.wiktionary.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&disableeditsection=1&disabletoc=1&origin=*&page="+encodeURIComponent(w));
   if(!r.ok)throw Error(r.status);const j=await r.json();if(j.error||!j.parse)return null;
   const h=new DOMParser().parseFromString(j.parse.text,"text/html").getElementById("Français");if(!h)return null;const S=[];let c=null;
   for(let n=(h.closest(".mw-heading")||h.closest("h2")||h).nextElementSibling;n;n=n.nextElementSibling){if(n.matches(".mw-heading2,h2"))break;
@@ -320,7 +322,7 @@ async function openF(w,ret){const gi=GF.get(w)??GF.get(w[0].toUpperCase()+w.slic
   sheet(`${retb(ret)}<h2 style="margin:10px 0">${esc(w)}</h2>${g?`<div class="card"><b>${esc(g.t)}</b> <span lang="he">${esc(g.h)}</span><p style="margin:6px 0 10px">${esc(g.d)}</p><button class="lk" id="fg">Fiche complète ›</button></div>`:""}<div id="fd"><p class="muted">Recherche de la définition…</p></div>`);
   dret=ret;if(ret)$("dlgc").querySelector(".ret").onclick=ret;if(g)$("fg").onclick=()=>openGl(gi);
   if(g&&w[0]!=w[0].toLowerCase()){$("fd").innerHTML="";return}
-  const box=$("fd");let h;try{const d=await lookup(w);h=d?defs(d)+(d.l?`<h3 style="margin-top:22px">${esc(d.l.w)}</h3>`+defs(d.l):"")+`<p class="small muted">Source : <a href="https://fr.wiktionary.org/wiki/${encodeURIComponent(d.w)}" target="_blank" rel="noopener">Wiktionnaire</a> (CC BY-SA).</p>`:`<p class="muted">Pas de définition trouvée pour ce mot.</p>`}catch(e){h=`<p class="muted">La définition n'a pas pu être chargée : elle demande une connexion internet.</p>`}box.innerHTML=h}
+  const box=$("fd");let h;try{const d=await lookup(w);h=d?defs(d)+(d.l?`<h3 style="margin-top:22px">${esc(d.l.w)}</h3>`+defs(d.l):"")+`<p class="small muted">Source : <a href="https://fr.wiktionary.org/wiki/${encodeURIComponent(d.w)}" target="_blank" rel="noopener">Wiktionnaire</a> (CC BY-SA).</p>`:`<p class="muted">Pas de définition trouvée pour ce mot.</p>`}catch(e){h=`<p class="muted">La définition n'a pas pu être chargée. Elle demande une connexion internet, et le Wiktionnaire est parfois très sollicité.</p><button class="lk" id="fr2">Réessayer</button>`}box.innerHTML=h;const R=box.querySelector("#fr2");if(R)R.onclick=()=>openF(w,ret)}
 /* un mot touché : on retrouve sa phrase, sa place, et l'hébreu correspondant */
 function tapW(w){const ret=w.closest("#dlg")?dret:null,st=w.closest(".strip");if(st)return openW(ctx.W,[...st.querySelectorAll(".w")].indexOf(w),ctx.fr,ctx.ret);
   const L=w.closest("[data-line],.vs");if(!L)return openW([w.textContent],0,"",null);
