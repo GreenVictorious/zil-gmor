@@ -1,0 +1,324 @@
+/* Zil Gmor : l'interface */
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/« /g,"«\u00a0").replace(/ ([»:;!?])/g,"\u00a0$1");
+const store={get(k,d){try{const v=localStorage.getItem("zil."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("zil."+k,JSON.stringify(v))}catch(e){}}};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MABR=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),j1=n=>n==1?"1er":n;
+const fdate=d=>`${JOURS[d.getDay()]} ${j1(d.getDate())} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+const fr=h=>`${j1(h.d)} ${MN[h.m][0]} ${h.y}`,hebd=h=>`${hnum(h.d)} ב${MN[h.m][1]} ${hnum(h.y)}`;
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/œ/g,"oe").toLowerCase();
+const he=(s,c="")=>`<span lang="he"${c?` class="${c}"`:""}>${s}</span>`;
+const hw=s=>s.split(/(\s+)/).map(x=>/[\u05d0-\u05ea]/.test(x)?`<span class="w">${esc(x)}</span>`:esc(x)).join("");
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const BK=Object.fromEntries(BOOKS.map(b=>[b.a,b]));
+let CAL=null,off=0,ville=VILLES.find(v=>v.n==store.get("ville","Paris"))||VILLES[0];
+const hm=t=>t&&!isNaN(t)?new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:ville.tz}).format(t).replace(":"," h "):"–";
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2300)}
+function copy(t){if(navigator.share&&self===top){navigator.share({text:t}).catch(()=>{});return}
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copié"),()=>toast("La copie n'est pas possible ici"))}
+
+/* ---------- couches : le bouton Retour d'Android ferme la fiche, puis le lecteur ---------- */
+const layers=[];let dl=false;
+const push=f=>{layers.push(f);history.pushState({l:layers.length},"")};
+addEventListener("popstate",()=>{const f=layers.pop();if(f)f()});
+const shut=()=>{dl=false;if($("dlg").open)$("dlg").close()};
+function sheet(html){const d=$("dlg");$("dlgc").innerHTML=`<button class="x" aria-label="Fermer">×</button>`+html;$("dlgc").querySelector(".x").onclick=()=>history.back();if(!d.open){d.showModal();dl=true;push(shut)}d.scrollTop=0}
+$("dlg").addEventListener("cancel",e=>{e.preventDefault();if(dl)history.back()});
+$("dlg").addEventListener("close",()=>{if(dl){dl=false;history.back()}});
+$("dlg").addEventListener("click",e=>{if(e.target==$("dlg"))history.back()});
+
+/* ---------- le jour ---------- */
+const evs=h=>events(CAL,h,ville.il);
+function info(d){
+  const h=hdate(d),ev=evs(h),F=ev.filter(k=>FETES[k]).map(k=>({k,...FETES[k]})),han=hanouka(h),om=omerDay(h),R=reading(CAL,h,ville.il);
+  if(han)F.unshift({k:"han",g:"m",n:`'Hanoucca, ${han==1?"premier":han+"e"} jour`,h:"חֲנֻכָּה",d:han<8?`Fête des lumières. Ce soir, on allume ${han+1} bougies, plus le chamach.`:"Dernier jour de la fête des lumières. Les huit bougies ont brûlé hier soir."});
+  const rh=ev.find(k=>/^Rosh Chodesh/.test(k));
+  if(rh){const nx=h.d==30?h.Y.m[h.mi+1]:h.Y.m[h.mi];F.push({k:rh,g:"r",n:`Roch 'Hodech ${MN[nx.k][0]}`,h:"רֹאשׁ חֹדֶשׁ",d:`Le nouveau mois de ${MN[nx.k][0]}. On récite le Hallel.`})}
+  const nis=h.Y.m.find(m=>m.k=="ni").o,ta=h.Y.m.find(m=>m.k=="ta").o,av=h.Y.m.find(m=>m.k=="av").o,i=h.i,dow=d.getDay();
+  const jeuneAv=av+8+(((h.Y.s+av+8)%7==6)?1:0);
+  const p=i<10?"tichri":i>=13&&i<23?"souccot":han||hanouka(hdate(add(d,1)))?"hanouka":ev.some(k=>/^(Erev )?Purim|Shushan/.test(k))?"pourim":i>=nis+13&&i<nis+22?"pessah":ev.some(k=>/Shavuot/.test(k))?"chavouot":ev.includes("Tu BiShvat")?"arbre":dow==5||dow==6?"chabbat":i>=ta+16&&i<=jeuneAv?"deuil":om?"omer":"lune";
+  return{d,h,F,han,om,R,p,main:F.find(f=>"yhjmnv".includes(f.g)&&f.k!="Leil Selichot")};
+}
+const PCOL={tichri:["#ffffff","#14182a"],souccot:["#2c6a3b","#fff"],hanouka:["#0f3f55","#fff"],pourim:["#8d2566","#fff"],pessah:["#a13a22","#fff"],chavouot:["#2f7350","#fff"],arbre:["#2f7350","#fff"],chabbat:["#7a1533","#fff"],deuil:["#33353f","#fff"],omer:["#83530d","#fff"],lune:["#1d3c8f","#fff"]};
+const PN=x=>Array.isArray(x.p)?x.p:[x.p],pname=x=>PN(x).map(p=>PARA[p-1][0]).join(" – ");
+function nextPar(d){let s=add(d,(6-d.getDay()+7)%7),skip=null;for(let k=0;k<5;k++,s=add(s,7)){const r=reading(CAL,hdate(s),ville.il);if(r&&r.p)return{s,r,skip};if(r&&!skip)skip={s,r}}}
+/* entrée d'un jour chômé : avant le coucher du soleil, ou à la nuit si la veille était déjà chômée */
+function entree(d){const e=add(d,-1),y=e.getDay()==6||evs(hdate(e)).some(k=>FETES[k]?.g=="y");return{d:e,t:y?zmanim(e,ville).nuit:zmanim(e,ville).bougies,y}}
+function renderJour(){
+  const d=add(today(),off),I=info(d),h=I.h,col=PCOL[I.p],rs=document.documentElement.style,z=zmanim(d,ville);
+  rs.setProperty("--lit",col[0]);rs.setProperty("--litink",col[1]);document.body.classList.toggle("white",I.p=="tichri");
+  $("dlabel").textContent=off==0?"Aujourd'hui, "+fdate(d).replace(/ \d{4}$/,""):fdate(d);
+  const M=I.main,sh=d.getDay()==6;
+  $("title").textContent=M?M.n:sh&&I.R?.p?"Chabbat "+pname(I.R):fr(h);
+  $("hhe").textContent=M?M.h:sh&&I.R?.p?"שַׁבַּת "+I.R.h:hebd(h);
+  $("subt").innerHTML=M?esc(M.d):"";
+  const tags=[];if(M||sh)tags.push(fr(h),);
+  I.F.filter(f=>f!=M).forEach(f=>tags.push(f.n));
+  if(I.om)tags.push(I.om+"e jour de l'Omer");
+  if(M&&M.g=="y"){const e=entree(d);tags.push(`Entrée ${JOURS[e.d.getDay()]} ${e.y?"à la nuit, ":""}${hm(e.t)}`)}
+  const now=new Date();if(off==0&&now>z.coucher){const t=hdate(add(d,1));tags.push("Depuis le coucher du soleil : "+fr(t))}
+  $("tags").innerHTML=tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  $("art").innerHTML=I.p=="hanouka"?hanoukkia(Math.min(8,hanouka(hdate(add(d,1)))||8),99):I.p=="lune"?lune(h.d):ART[I.p]();
+  $("art").querySelectorAll("[tabindex]").forEach(x=>x.removeAttribute("tabindex"));
+  $("today").hidden=off==0;
+  const rk=riteDuJour(d);$("gorit").textContent={chabbat:"Rite du vendredi soir",havdala:"Rite de la havdala",hanouka:"Allumer la hanoukkia",seder:"Le séder pas à pas",omer:"Compter l'Omer"}[rk];$("gorit").onclick=()=>{rite=rk;renderRites();location.hash="rites"};
+  /* paracha */
+  const N=nextPar(d);
+  if(N){const ps=PN(N.r);
+    $("par").innerHTML=`<div><div class="muted">Paracha du ${esc(fdate(N.s).replace(/ \d+$/,""))}</div><h2 style="margin:4px 0 0">${esc(pname(N.r))}</h2></div>${he(N.r.h,"phe")}${ps.map(p=>`<p><b>« ${esc(PARA[p-1][1])} »</b> ${esc(PARA[p-1][2])}</p>`).join("")}`;
+    const go=()=>openPar(N.r);$("gopar").onclick=go;
+    $("parb").innerHTML=`<button class="lk" data-x="p">La paracha entière</button><button class="lk" data-x="a">Haftara${N.r.s?" achkénaze":""}</button>${N.r.s?`<button class="lk" data-x="s">Haftara séfarade</button>`:""}`;
+    $("parb").onclick=e=>{const x=e.target.dataset?.x;if(x=="p")go();else if(x)openSegs("Haftara "+pname(N.r),[[x=="s"?"Rite séfarade":N.r.s?"Rite achkénaze":"Tous les rites",N.r[x]]])}}
+  const L=[];if(I.R&&!I.R.p&&I.R.k)L.push([M?M.n:"ce jour",I.R]);if(N?.skip&&off==0&&N.skip.s>d)L.push([(info(N.skip.s).main?.n||"chabbat")+", "+fdate(N.skip.s).replace(/ \d+$/,""),N.skip.r]);
+  $("lecj").innerHTML=L.map(([n],i)=>`<button class="btn ink" style="margin-top:14px" data-i="${i}">Lectures : ${esc(n)}</button>`).join(" ");
+  $("lecj").onclick=e=>{const i=e.target.dataset?.i;if(i)openRead(L[i][0],L[i][1])};
+  renderQuote();
+  /* horaires */
+  const sm=add(d,(6-d.getDay()+7)%7),ve=add(sm,-1);
+  $("times").innerHTML=`<div>Entrée, vend. ${ve.getDate()} ${MABR[ve.getMonth()]}<b>${hm(zmanim(ve,ville).bougies)}</b></div><div>Sortie, sam. ${sm.getDate()} ${MABR[sm.getMonth()]}<b>${hm(zmanim(sm,ville).nuit)}</b></div>`;
+  $("ville").textContent=ville.n+" · changer de ville";
+  const zl=[["Aube",z.aube],["Lever du soleil",z.lever],["Fin du Chema du matin",z.chema],["Fin de l'office du matin",z.tefila],["Milieu du jour",z.midi],["Min'ha, au plus tôt",z.minha],["Plag hamin'ha",z.plag],["Coucher du soleil",z.coucher],["Sortie des étoiles",z.nuit]];
+  const nx=off==0?zl.findIndex(x=>x[1]&&x[1]>now):-1;
+  $("zl").innerHTML=zl.map((x,i)=>`<li class="${i==nx?"now":""}"><span>${x[0]}</span><b>${hm(x[1])}</b></li>`).join("");
+  const f=daf(h.a,DAFS);$("daf").textContent=f[0]+" "+f[1];
+  /* prochaines fêtes */
+  const out=[];let last="";
+  for(let i=1;i<400&&out.length<12;i++){const x=add(d,i),J=info(x);const m=J.F.find(f=>f.k=="han"?J.han==1:"yjmn".includes(f.g)&&!/(II|VIII|VII)$|Shushan|Meshulash|Leil|Zikaron|Bechorot|Sheni$/.test(f.k)||f.k=="Pesach VII"&&0);if(m)out.push([i,x,m])}
+  $("nextl").innerHTML=out.map(([i,x,m])=>`<li><button data-i="${i}"><span class="dt">${j1(x.getDate())} ${MABR[x.getMonth()]}<br>${JOURS[x.getDay()].slice(0,3)}.</span><span><b>${esc(m.n.replace(/, premier jour$/,""))}</b><small>${GENRE[m.g]}, ${i==1?"demain":"dans "+i+" jours"}</small></span></button></li>`).join("");
+  mo=h;renderCal();
+}
+let mo=null;
+function renderCal(){
+  const m=mo.Y.m[mo.mi],a0=mo.Y.s+m.o,sel=absOf(add(today(),off));let H="dlmmjvs".split("").map(c=>`<span>${c}</span>`).join("")+(a0%7?`<span style="grid-column:span ${a0%7}"></span>`:"");
+  $("calt").textContent=`${MN[m.k][0]} ${mo.y}`;
+  for(let i=0;i<m.n;i++){const d=dateOf(a0+i),I=info(d),g=I.F.find(f=>f.g=="y")?"y":I.F.find(f=>f.g=="j")?"j":I.F.find(f=>"mhn".includes(f.g))?"m":"";
+    H+=`<button class="${g} ${d.getDay()==6?"s":""} ${a0+i==sel?"on":""}" data-a="${a0+i}" aria-label="${esc(fdate(d))}${I.main?", "+esc(I.main.n):""}"><b>${i+1}</b>${d.getDate()} ${MABR[d.getMonth()]}</button>`}
+  $("cal").innerHTML=H;
+}
+const cm=n=>{const m=mo.Y.m[mo.mi];mo=hdate(n>0?mo.Y.s+m.o+m.n:mo.Y.s+m.o-1);renderCal()};
+$("cp").onclick=()=>cm(-1);$("cn").onclick=()=>cm(1);
+const goDay=n=>{off=n;renderJour();scrollTo(0,0);snap()};
+$("cal").onclick=e=>{const b=e.target.closest("button");if(b)goDay(b.dataset.a-absOf(today()))};
+$("nextl").onclick=e=>{const b=e.target.closest("button");if(b)goDay(off+ +b.dataset.i)};
+$("prev").onclick=()=>goDay(off-1);$("next").onclick=()=>goDay(off+1);$("today").onclick=()=>goDay(0);
+$("ville").onclick=()=>{sheet(`<h2>Votre ville</h2><p class="muted">Elle sert à calculer les horaires. En Israël, les fêtes et les lectures suivent le calendrier local.</p><div class="glist">${VILLES.map((v,i)=>`<button data-i="${i}">${esc(v.n)}${v==ville?" ✓":""}</button>`).join("")}</div>`);
+  $("dlgc").querySelector(".glist").onclick=e=>{const b=e.target.closest("button");if(!b)return;ville=VILLES[b.dataset.i];store.set("ville",ville.n);renderJour();history.back()}};
+let qo=0;
+function renderQuote(){const q=QUOTES[((absOf(add(today(),off))+qo)%QUOTES.length+QUOTES.length)%QUOTES.length];$("qhe").innerHTML=hw(q[0]);$("qph").textContent=phon(q[0]);$("qfr").innerHTML=esc("« "+q[1]+" »");$("qsrc").textContent=q[2];$("qs").onclick=()=>copy(`${q[0]}\n${phon(q[0])}\n« ${q[1]} »\n${q[2]}`)}
+$("qn").onclick=()=>{qo++;renderQuote()};
+
+/* ---------- affichage des langues, commun aux prières, aux rites et au lecteur ---------- */
+let lang=store.get("lang",{he:1,ph:1,fr:1}),rl=store.get("rl",{he:1,ph:1,fr:1});
+const LN={he:"עברית",ph:"Phonétique",fr:"Français"};
+const lchips=o=>Object.keys(LN).map(k=>`<button data-l="${k}" class="${o[k]?"on":""}" aria-pressed="${!!o[k]}">${LN[k]}</button>`).join("");
+const lcls=(el,o)=>{for(const k in LN)el.classList.toggle("no-"+k,!o[k])};
+const flip=(o,k)=>{o[k]=o[k]?0:1;if(!o.he&&!o.ph&&!o.fr)o[k]=1};
+const lines=(H,F)=>H.map((l,i)=>`<div class="pl">${he(hw(l),"he")}<span class="ph">${esc(phon(l))}</span><span class="fr">${esc(F[i]||"")}</span></div>`).join("");
+$("lang").onclick=e=>{const k=e.target.dataset?.l;if(!k)return;flip(lang,k);store.set("lang",lang);langUI()};
+function langUI(){$("lang").innerHTML=lchips(lang);lcls($("plist"),lang);lcls($("rit"),lang)}
+function renderPrieres(){
+  $("plist").innerHTML=PSEC.map(([t,ks])=>`<div class="sec">${esc(t)}</div>`+ks.map(k=>`<details class="pr" data-k="${k}"><summary><span>${esc(PR[k].t)}</span>${he(PR[k].h)}</summary><div class="pb"></div></details>`).join("")).join("");
+  $("plist").querySelectorAll("details").forEach(x=>x.addEventListener("toggle",()=>{if(x.open)fillPr(x)}));
+}
+async function fillPr(x){const p=PR[x.dataset.k],b=x.querySelector(".pb");if(b.dataset.ok)return;let H=p.he,F=p.fr;
+  if(p.ref){b.innerHTML=`<p class="muted">Chargement…</p>`;try{const[a,c]=p.ref.split(" "),t=await book(a);H=t.h[c-1];F=t.f[c-1]}catch(e){b.innerHTML=OFFL;return}}
+  b.dataset.ok=1;b.innerHTML=(p.n?`<p class="note">${esc(p.n)}</p>`:"")+lines(H,F)+(p.x?`<p class="note">${esc(p.x)}</p>`:"")+`<p class="small muted">${p.ref?"Traduction : Bible du Rabbinat.":p.src?`Traduction : Bible du Rabbinat (${esc(p.src)}).`:"Traduction propre à l'application."}</p>`}
+const OFFL=`<p class="card">Ce texte n'a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>`;
+
+/* ---------- rites ---------- */
+let rite="chabbat",rp=store.get("rp",{}),om=store.get("omer",{}),pl=-1,hn=null,hk=0;
+const RL=[["chabbat","Vendredi soir"],["havdala","Havdala"],["hanouka","'Hanoucca"],["seder","Séder"],["omer","Omer"]];
+function riteDuJour(d){const h=hdate(d),t=hdate(add(d,1)),ni=h.Y.m.find(m=>m.k=="ni").o;if(hanouka(t))return"hanouka";if(h.i>=ni-7&&h.i<=ni+15)return"seder";if(d.getDay()==6)return"havdala";if(d.getDay()==5)return"chabbat";if(omerDay(t)||omerDay(h))return"omer";return"chabbat"}
+function renderRites(){
+  $("rset").innerHTML=RL.map(([k,t])=>`<button data-k="${k}" class="${k==rite?"on":""}">${esc(t)}</button>`).join("");
+  $("rset").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
+  if(rite=="hanouka")return hanView();if(rite=="omer")return omView();
+  const R=RITES[rite],n=R.st.length,i=rp[rite]||0;$("rsub").textContent=R.s;
+  if(i>=n){$("rit").innerHTML=`<div class="card done"><span class="big">${{chabbat:"שבת שלום",havdala:"שבוע טוב",seder:"חג שמח"}[rite]}</span><h2>${esc(R.t)} : terminé</h2><div class="qa" style="justify-content:center"><button class="btn ink" id="r0">Recommencer</button><button class="lk" id="rb">Revenir à la dernière étape</button></div></div>`;$("r0").onclick=()=>rgo(0);$("rb").onclick=()=>rgo(n-1);return}
+  const s=R.st[i],art=s[5]=="plateau"?plateau(pl):ART[s[5]]();
+  $("rit").innerHTML=`<div class="rit"><div><div id="ra">${art}</div><div id="rpl"></div></div><div><div class="step">Étape ${i+1} sur ${n}</div><div class="rt"><h2>${esc(s[0])}</h2>${he(s[1])}</div><div class="prog"><div style="width:${(i+1)/n*100}%"></div></div><p>${esc(s[2])}</p>${s[3].length?`<div class="card">${lines(s[3],s[4])}</div>`:""}<div class="rb"><button id="rb" ${i?"":"disabled"}>Précédent</button><button class="go" id="rn">${i==n-1?"Terminer":"Suivant : "+esc(R.st[i+1][0])}</button></div><div class="rj">${R.st.map((x,k)=>`<button data-i="${k}" class="${k==i?"on":k<i?"dn":""}">${esc(x[0])}</button>`).join("")}</div>${i?`<button class="lk" id="r0">↺ Recommencer</button>`:""}</div></div>`;
+  $("rb").onclick=()=>rgo(i-1);$("rn").onclick=()=>rgo(i+1);if($("r0"))$("r0").onclick=()=>rgo(0);
+  $("rit").querySelector(".rj").onclick=e=>{const b=e.target.closest("button");if(b)rgo(+b.dataset.i)};
+  if(s[5]=="plateau"){const f=e=>{const g=e.target.closest("[data-p]");if(!g||e.type=="keydown"&&e.key!="Enter")return;pl=+g.dataset.p;$("ra").innerHTML=plateau(pl);sel()};$("ra").onclick=f;$("ra").onkeydown=f;
+    const sel=()=>$("rpl").innerHTML=pl<0?`<p class="small muted" style="text-align:center">Touchez un symbole du plateau.</p>`:`<div class="card" style="margin-top:12px"><b>${esc(PLATEAU[pl][0])}</b> ${he(PLATEAU[pl][1])} <i class="muted">${esc(phon(PLATEAU[pl][1]))}</i><br>${esc(PLATEAU[pl][2])}</div>`;sel()}
+}
+function rgo(i){rp[rite]=Math.max(0,i);store.set("rp",rp);renderRites();const y=$("rit").getBoundingClientRect().top+scrollY-12;if(scrollY>y)scrollTo(0,y)}
+$("rset").onclick=e=>{const b=e.target.closest("button");if(!b)return;rite=b.dataset.k;renderRites();snap()};
+function hanView(){
+  const t=hanouka(hdate(add(today(),1)));if(!hn){hn=t||1;hk=0}
+  $("rsub").textContent=t?`Ce soir : ${t==1?"première bougie":t+"e bougie"}.`:"Choisissez un soir, puis touchez la hanoukkia pour allumer.";
+  const max=hn+1,b=HAN.b.slice(0,hn==1?3:2);
+  $("rit").innerHTML=`<div class="rit"><div id="ra">${hanoukkia(hn,hk)}</div><div><div class="rt"><h2>${hn==1?"Premier":hn+"e"} soir</h2>${he("חֲנֻכָּה")}</div><div class="rj">${[1,2,3,4,5,6,7,8].map(i=>`<button data-i="${i}" class="${i==hn?"on":""}">${i}</button>`).join("")}</div><p>On place les bougies de droite à gauche, et on allume d'abord la nouvelle, de gauche à droite, à l'aide du chamach. ${hk==max?"<b>'Hanoucca saméa'h !</b>":""}</p><div class="rb"><button id="r0" ${hk?"":"disabled"}>Éteindre</button><button class="go" id="rn" ${hk==max?"disabled":""}>${hk==0?"Allumer le chamach":hk<max?`Allumer la bougie ${hk} sur ${hn}`:"Tout est allumé"}</button></div><div class="sec">Avant d'allumer</div>${lines(b.map(x=>x[0]),b.map(x=>x[1]))}<div class="sec">Après l'allumage</div>${lines(HAN.s.map(x=>x[0]),HAN.s.map(x=>x[1]))}</div></div>`;
+  const go=()=>{if(hk<max){hk++;hanView()}};$("rn").onclick=go;$("ra").onclick=go;$("ra").onkeydown=e=>{if(e.key=="Enter")go()};$("r0").onclick=()=>{hk=0;hanView()};
+  $("rit").querySelector(".rj").onclick=e=>{const b=e.target.closest("button");if(b){hn=+b.dataset.i;hk=0;hanView()}};
+}
+let os=0;
+function omView(){
+  const h=hdate(add(today(),1)),t=omerDay(h);let y=h.y;const ni=hyear(y).m.find(m=>m.k=="ni").o;if(h.i>ni+15+50)y++;const Y=hyear(y),a0=Y.s+Y.m.find(m=>m.k=="ni").o+15;
+  const C=new Set(om[y]||[]);if(!os)os=t||1;const w=Math.floor((os-1)/7),d=(os-1)%7,eve=dateOf(a0+os-2);
+  $("rsub").textContent=t?`Ce soir : ${t}e jour. On compte à la nuit tombée.`:`Le compte de ${y} commence le soir du ${fdate(dateOf(a0-1))}, dans ${a0-1-absOf(today())} jours.`;
+  $("rit").innerHTML=`<div class="rit"><div><div class="om">${[...Array(49)].map((_,i)=>`<button data-i="${i+1}" class="${C.has(i+1)?"dn":""} ${i+1==os?"on":""} ${i+1==t?"td":""}">${i+1}</button>`).join("")}</div><div class="prog"><div style="width:${C.size/49*100}%"></div></div><p class="small muted">${C.size} jour${C.size>1?"s":""} compté${C.size>1?"s":""} sur 49.</p></div><div><div class="rt"><h2>${os}e jour</h2>${he(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1])}</div><p class="ph" style="margin:0">${esc(phon(OMER.s[d][1]+" שֶׁבְּ"+OMER.s[w][1]))}</p><p>${esc(OMER.s[d][0])} dans ${esc(OMER.s[w][0])} : ${OMER.s[d][2]} au sein de ${OMER.s[w][2]}. À compter le soir du ${fdate(eve)}.</p><div class="card">${lines([OMER.b,omerText(os)],[OMER.f,omerFr(os)])}</div><div class="rb"><button id="rx">Effacer tout</button><button class="go" id="rn">${C.has(os)?"Décocher ce jour":"J'ai compté ce jour"}</button></div></div></div>`;
+  const sv=()=>{om[y]=[...C];store.set("omer",om);omView()};
+  $("rn").onclick=()=>{C.has(os)?C.delete(os):C.add(os);sv()};
+  let sure=0;$("rx").onclick=e=>{if(!sure){sure=1;e.target.textContent="Vraiment ?";return}C.clear();sv()};
+  $("rit").querySelector(".om").onclick=e=>{const b=e.target.closest("button");if(b){os=+b.dataset.i;omView()}};
+}
+
+/* ---------- Tanakh : liste ---------- */
+const bc={},book=a=>bc[a]||(bc[a]=fetch("tanakh/"+a+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete bc[a];throw e}));
+let lu=store.get("lu",{}),marks=store.get("marks",{}),bf="tout",bq="";
+const TOT=Object.values(CHN).reduce((a,b)=>a+b),PSEG=[];
+function parSegs(p){if(!PSEG.length)CAL.E.forEach(e=>{if(e.p&&!Array.isArray(e.p)&&!PSEG[e.p]&&e.k.filter(x=>/^[1-7]$/.test(x[0])).length==7&&!e.r)PSEG[e.p]=e});return PSEG[p]||CAL.E.find(e=>e.p==p)}
+function renderBooks(){
+  const n=Object.values(lu).reduce((t,a)=>t+a.length,0);
+  $("bstat").textContent=`Vingt-quatre livres selon la tradition, trente-neuf dans nos éditions. ${n?`Vous avez lu ${n} chapitre${n>1?"s":""} sur ${TOT}.`:`${TOT} chapitres, en hébreu et en français.`}`;
+  $("bf").innerHTML=[["tout","Tout"],["t","Torah"],["n","Prophètes"],["k","Écrits"],["p","Parachiot"]].map(([k,t])=>`<button data-k="${k}" class="${k==bf?"on":""}">${t}</button>`).join("");
+  const q=norm(bq.trim());let g="",H="";
+  if(bf=="p"){H=PARA.map((p,i)=>[p,i]).filter(([p])=>!q||norm(p.join(" ")).includes(q)).map(([p,i])=>`<button class="bk" data-p="${i+1}"><span><b>${i+1}. ${esc(p[0])}</b><small>${esc(p[2])}</small></span>${he(i==53?"וְזֹאת הַבְּרָכָה":parSegs(i+1).h,"bh")}</button>`).join("")}
+  else for(const b of BOOKS){if(bf!="tout"&&b.g!=bf||q&&!norm([b.n,b.tr,b.s,b.a].join(" ")).includes(q)&&!(bare(bq)&&b.h.includes(bare(bq).trim())))continue;
+    if(b.g!=g){g=b.g;H+=`<div class="sec"><span>${SECT[g][0]}</span>${he(SECT[g][1])}</div>`}
+    const r=(lu[b.a]||[]).length;H+=`<button class="bk" data-a="${b.a}"><span><b>${esc(b.n)}</b> <span class="muted">${esc(b.tr)}</span><small>${esc(b.s)}</small></span><span>${he(b.h,"bh")}<span class="small muted" style="display:block;text-align:right">${CHN[b.a]} ch.</span>${r?`<div class="mini"><div style="width:${r/CHN[b.a]*100}%"></div></div>`:""}</span></button>`}
+  $("blist").innerHTML=H||`<p class="muted">Aucun livre ne porte ce nom. Touchez « Chercher dans tout le texte ».</p>`;
+}
+$("bf").onclick=e=>{const b=e.target.closest("button");if(b){bf=b.dataset.k;$("bres").innerHTML="";renderBooks()}};
+$("bq").oninput=e=>{bq=e.target.value;renderBooks()};
+$("bq").onkeydown=e=>{if(e.key=="Enter"){e.target.blur();search(bq)}};
+$("bfull").onclick=()=>search(bq);
+$("blist").onclick=e=>{const b=e.target.closest(".bk");if(!b)return;if(b.dataset.p){const p=+b.dataset.p;p==54?openSegs(PARA[53][0],[["Dernière paracha","Dt 33:1-34:12"]]):openPar(parSegs(p))}else openBook(b.dataset.a)};
+function openBook(a){const b=BK[a],r=new Set(lu[a]||[]);
+  sheet(`<h2 style="margin:4px 0">${esc(b.n)}</h2>${he(b.h,"bh")} <span class="muted">${esc(b.tr)}</span><p>${esc(b.s)}</p><div class="chg">${[...Array(CHN[a])].map((_,i)=>`<button data-c="${i+1}" class="${r.has(i+1)?"rd":""}">${i+1}</button>`).join("")}</div><p class="small muted">Les chapitres lus sont colorés. On marque un chapitre comme lu en bas de sa page.</p>`);
+  $("dlgc").querySelector(".chg").onclick=e=>{const c=e.target.dataset?.c;if(c)openCh(a,+c)}}
+async function all(cb){const o=[];for(let i=0;i<BOOKS.length;i+=6){await Promise.all(BOOKS.slice(i,i+6).map(b=>book(b.a)));cb&&cb(Math.min(39,i+6))}return BOOKS.map(b=>[b.a,null])}
+const heb=s=>/[\u05d0-\u05ea]/.test(s);
+async function scan(q,word,cb){await all(cb);const H=heb(q),n=H?bare(q).trim():norm(q.trim()),re=H&&word?new RegExp("(^|\\s)"+n+"(\\s|$)"):null,out=[];let tot=0;
+  for(const b of BOOKS){const t=await book(b.a);(H?t.h:t.f).forEach((c,i)=>c.forEach((v,j)=>{const x=H?bare(v):norm(v);if(re?re.test(x):x.includes(n)){tot++;if(out.length<150)out.push([b.a,i+1,j+1])}}))}return{out,tot}}
+const markFr=(t,q)=>{const n=norm(t),k=norm(q.trim()),i=n.length==t.length?n.indexOf(k):-1;return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+k.length))+"</mark>"+esc(t.slice(i+k.length))};
+async function hits(R,q){const H=heb(q);let s="";for(const[a,c,v]of R){const t=await book(a);s+=`<button class="hit" data-r="${a} ${c} ${v}"><b>${esc(BK[a].n)} ${c}, ${v}</b>${H?he(t.h[c-1][v-1].split(" ").map(w=>bare(w).split(" ").includes(bare(q).trim())?`<mark>${esc(w)}</mark>`:esc(w)).join(" "))+`<span class="ph">${esc(phon(t.h[c-1][v-1]))}</span>`:""}${H?esc(t.f[c-1][v-1]):markFr(t.f[c-1][v-1],q)}</button>`}return s}
+async function search(q){
+  if(norm(q.trim()).length<2){toast("Écrivez au moins deux lettres");return}
+  const el=$("bres");el.innerHTML=`<p class="muted" id="bw">Recherche…</p>`;
+  try{const R=await scan(q,false,n=>{if($("bw"))$("bw").textContent=`Lecture des livres : ${n} sur 39`});
+    el.innerHTML=`<h2>${R.tot} verset${R.tot>1?"s":""} pour « ${esc(q.trim())} »</h2>${R.tot>150?`<p class="muted">Voici les 150 premiers.</p>`:""}${await hits(R.out,q)}<div style="height:30px"></div>`}catch(e){el.innerHTML=OFFL}}
+$("bres").onclick=e=>{const b=e.target.closest("[data-r]");if(b){const[a,c,v]=b.dataset.r.split(" ");openCh(a,+c,+v)}};
+$("bmine").onclick=async()=>{const K=Object.keys(marks).sort((x,y)=>marks[y].t-marks[x].t);if(!K.length){sheet(`<h2>Mes passages</h2><p>Rien encore. Dans un livre, touchez un verset pour le surligner, le garder ou y écrire une note.</p>`);return}
+  let s="";try{for(const k of K){const[a,c,v]=k.split(" "),t=await book(a),m=marks[k];s+=`<button class="hit" data-r="${k}"><b>${m.f?"★ ":""}${esc(BK[a].n)} ${c}, ${v}</b><span class="${m.h?"h-"+m.h:""}">${esc(t.f[c-1][v-1])}</span>${m.n?`<br><i>${esc(m.n)}</i>`:""}</button>`}}catch(e){s=OFFL}
+  sheet(`<h2>Mes passages</h2>`+s);$("dlgc").onclick=e=>{const b=e.target.closest("[data-r]");if(b){const[a,c,v]=b.dataset.r.split(" ");$("dlgc").onclick=null;openCh(a,+c,+v)}}};
+
+/* ---------- lecteur ---------- */
+let cur=null,fs=store.get("fs",18);
+const setFs=n=>{fs=Math.max(14,Math.min(30,n));store.set("fs",fs);document.documentElement.style.setProperty("--fs",fs+"px")};setFs(fs);
+$("rdm").onclick=()=>setFs(fs-1);$("rdp").onclick=()=>setFs(fs+1);$("rdx").onclick=()=>history.back();
+$("rdl").onclick=e=>{const k=e.target.dataset?.l;if(!k)return;flip(rl,k);store.set("rl",rl);draw(true)};
+function showR(v){cur=v;const op=!$("reader").hidden,clo=()=>{$("reader").hidden=true;cur=null;renderBooks()};
+  if($("dlg").open){if(op)history.back();else{dl=false;$("dlg").close();layers[layers.length-1]=clo;$("reader").hidden=false}}
+  else if(!op){$("reader").hidden=false;push(clo)}
+  draw()}
+const refFr=r=>r.split("; ").map(s=>{const[a,x]=s.split(" "),[b,e]=x.split("-");const[c1,v1]=b.split(":"),[c2,v2]=e.split(":");return`${BK[a].n} ${c1}, ${v1}${b==e?"":c1==c2?"-"+v2:` à ${c2}, ${v2}`}`}).join(" ; ");
+const openCh=(a,c,v)=>showR({a,c,v});
+const openSegs=(t,S)=>showR({t,S});
+const openPar=r=>showR({t:pname(r),S:r.k.map(([k,x])=>[k=="M"?"Maftir":k=="1"?"1re montée":k+"e montée",x]),r});
+const openRead=(t,r)=>showR({t,S:[...r.k.map(([k,x])=>[k=="M"?"Maftir":k=="1"?"1re montée":k+"e montée",x]),...(r.a?[["Haftara",r.a]]:[]),...(r.s?[["Haftara séfarade",r.s]]:[])]});
+/* noms et mots du dictionnaire dans la traduction */
+const GF=new Map();DICO.forEach((g,i)=>g.f.forEach(f=>GF.set(f,i)));const GR=new RegExp("(?<![\\p{L}])("+[...GF.keys()].sort((a,b)=>b.length-a.length).join("|")+")(?![\\p{L}])","gu");
+const gl=(t,seen)=>esc(t).replace(GR,m=>{const i=GF.get(m);if(seen.has(i))return m;seen.add(i);return`<span class="gl" data-g="${i}">${m}</span>`});
+function verse(a,c,v,t,seen,hl){const k=`${a} ${c} ${v}`,m=marks[k]||{},H=t.h[c-1][v-1],F=t.f[c-1][v-1];
+  return`<div class="vs ${m.h?"h-"+m.h:""} ${hl?"hl":""}" data-r="${k}">${he(`<span class="vn">${hnum(v,false)}</span>${hw(H)}`,"he")}${rl.ph?`<span class="ph">${esc(phon(H))}</span>`:""}<span class="fr"><span class="vn">${v}</span>${F?gl(F,seen):`<i class="muted">Ce verset, absent de certains manuscrits, n'est pas traduit dans la Bible du Rabbinat.</i>`}${m.f?`<span class="mk">★</span>`:""}${m.n?`<span class="mk">✎ ${esc(m.n)}</span>`:""}</span></div>`}
+async function draw(keep){
+  const C=cur,box=$("rdc"),y=$("rdb").scrollTop;$("rdl").innerHTML=lchips(rl);lcls(box,rl);
+  if(!keep)box.innerHTML=`<p class="muted">Chargement…</p>`;
+  $("rdt").textContent=C.t||`${BK[C.a].n} ${C.c}`;$("rds").textContent=C.t?"":BK[C.a].tr+" "+hnum(C.c);$("rdj").hidden=!C.S||C.S.length<2;
+  const seen=new Set();let s="";
+  try{
+    if(C.S){$("rdj").innerHTML=C.S.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join("");
+      for(let i=0;i<C.S.length;i++){const[l,ref]=C.S[i];s+=`<div class="sec" id="sg${i}"><span>${esc(l)}</span></div><div class="small muted">${esc(refFr(ref))}</div>`;
+        for(const p of ref.split("; ")){const[a,x]=p.split(" "),[b,e]=x.split("-").map(z=>z.split(":").map(Number)),t=await book(a);for(let c=b[0];c<=e[0];c++)for(let v=c==b[0]?b[1]:1;v<=(c==e[0]?e[1]:t.h[c-1].length);v++)s+=verse(a,c,v,t,seen)}}
+      if(C.r)s+=`<div class="rfoot">${C.r.a?`<button data-h="a">Haftara${C.r.s?" achkénaze":""}</button>`:""}${C.r.s?`<button data-h="s">Haftara séfarade</button>`:""}</div>`}
+    else{const t=await book(C.a),n=t.h.length,r=(lu[C.a]||[]).includes(C.c);s=t.h[C.c-1].map((_,i)=>verse(C.a,C.c,i+1,t,seen,C.v==i+1)).join("");
+      s+=`<div class="rfoot"><button data-n="-1" ${C.c<2?"disabled":""}>‹ Précédent</button><button data-lu="1">${r?"✓ Lu":"Marquer comme lu"}</button><button class="go" data-n="1" ${C.c>=n?"disabled":""}>Suivant ›</button></div>`}
+  }catch(e){s=OFFL}
+  if(cur!=C)return;box.innerHTML=s;$("rdb").scrollTop=keep?y:0;if(!keep&&C.v)box.querySelector(".hl")?.scrollIntoView({block:"center"});
+}
+$("rdj").onclick=e=>{const i=e.target.dataset?.i;if(i)$("sg"+i).scrollIntoView()};
+$("rdc").onclick=e=>{const t=e.target;
+  if(t.classList.contains("w"))return; /* géré plus bas pour toute la page */
+  if(t.dataset.g)return openGl(+t.dataset.g);
+  if(t.dataset.h)return openSegs("Haftara "+cur.t,[[t.dataset.h=="s"?"Rite séfarade":"Haftara",cur.r[t.dataset.h]]]);
+  if(t.dataset.n){cur={a:cur.a,c:cur.c+ +t.dataset.n};return draw()}
+  if(t.dataset.lu){const S=new Set(lu[cur.a]||[]);S.has(cur.c)?S.delete(cur.c):S.add(cur.c);lu[cur.a]=[...S];store.set("lu",lu);t.textContent=S.has(cur.c)?"✓ Lu":"Marquer comme lu";return}
+  const v=t.closest(".vs");if(v)openV(v.dataset.r)};
+async function openV(k){const[a,c,v]=k.split(" "),t=await book(a),H=t.h[c-1][v-1],F=t.f[c-1][v-1],m=marks[k]||{};
+  const sv=p=>{const n=Object.assign({},marks[k],p);if(!n.h&&!n.f&&!n.n)delete marks[k];else{n.t=Date.now();marks[k]=n}store.set("marks",marks);draw(true)};
+  sheet(`<h2>${esc(BK[a].n)} ${c}, ${v}</h2>${lines([H],[F])}<div class="sw" role="group" aria-label="Surligner">${[["j","Jaune"],["v","Vert"],["b","Bleu"],["r","Rose"]].map(([x,n])=>`<button class="h-${x} ${m.h==x?"on":""}" data-h="${x}" aria-label="${n}"></button>`).join("")}</div><div class="qa"><button class="lk" id="vf">${m.f?"★ Gardé":"☆ Garder"}</button><button class="lk" id="vc">Copier</button>${cur?.S?`<button class="lk" id="vx">Voir le chapitre</button>`:""}</div><p style="margin-bottom:6px"><label for="vn">Ma note</label></p><textarea id="vn">${esc(m.n||"")}</textarea>`);
+  $("dlgc").querySelector(".sw").onclick=e=>{const x=e.target.dataset?.h;if(!x)return;const o=marks[k]?.h==x;sv({h:o?"":x});$("dlgc").querySelectorAll(".sw button").forEach(b=>b.classList.toggle("on",!o&&b.dataset.h==x))};
+  $("vf").onclick=()=>{sv({f:!marks[k]?.f});$("vf").textContent=marks[k]?.f?"★ Gardé":"☆ Garder"};
+  $("vc").onclick=()=>copy(`${H}\n« ${F} »\n${BK[a].n} ${c}, ${v}`);if($("vx"))$("vx").onclick=()=>openCh(a,+c,+v);
+  $("vn").oninput=e=>sv({n:e.target.value.trim()})}
+
+/* ---------- un mot hébreu ---------- */
+document.addEventListener("click",e=>{const w=e.target.closest?.(".w");if(w)openW(w.textContent)});
+const lets=s=>[...bare(s).replace(/\s/g,"")];
+const FIN={ך:"כ",ם:"מ",ן:"נ",ף:"פ",ץ:"צ"};
+function openW(w0){const w=w0.replace(/[^\u05b0-\u05ea]/g,"").replace(/^\u05be+|\u05be+$/g,"").replace(/[\u05c3\u05c0]/g,""),nom=/^[ובכלמשה]*(יהוה|ייי|יי)$/.test(bare(w));
+  sheet(`<span class="big" lang="he">${esc(w)}</span><p style="text-align:center;font-size:22px;margin:0"><i>${esc(phon(w))}</i></p>${nom?`<p class="note" style="margin:12px auto">Le Nom de quatre lettres ne se prononce pas : on lit « Adonaï » dans la prière, « Hachem » dans la conversation.</p>`:""}<div class="lets">${lets(w).map(c=>{const A=ALEF.find(x=>x[0]==(FIN[c]||c));return`<div><b>${c}</b>${esc(A[1])}<br>${LET[c]}</div>`}).join("")}</div><p style="text-align:center">Valeur numérique : <b>${gem(w)}</b></p><div class="qa" style="justify-content:center"><button class="lk" id="wo">Où ce mot revient-il ?</button><button class="lk" id="wc">Copier</button></div><div id="wr"></div>`);
+  $("wc").onclick=()=>copy(w);
+  $("wo").onclick=async()=>{const q=bare(w).trim(),el=$("wr");el.innerHTML=`<p class="muted" id="ww">Recherche…</p>`;try{const R=await scan(q,true,n=>{if($("ww"))$("ww").textContent=`Lecture des livres : ${n} sur 39`});el.innerHTML=`<p>${R.tot?`Cette forme exacte apparaît dans <b>${R.tot}</b> verset${R.tot>1?"s":""} du Tanakh.${R.tot>40?" Voici les 40 premiers.":""}`:"Cette forme n'apparaît pas telle quelle dans le Tanakh."}</p>`+await hits(R.out.slice(0,40),q);el.onclick=e=>{const b=e.target.closest("[data-r]");if(b){const[a,c,v]=b.dataset.r.split(" ");openCh(a,+c,+v)}}}catch(e){el.innerHTML=OFFL}}}
+function openGl(i){const g=DICO[i];sheet(`<div class="muted">${DG[g.g]}</div><h2 style="margin:4px 0">${esc(g.t)}</h2><span class="big" lang="he">${hw(g.h)}</span><p class="ph" style="text-align:center;margin:0">${esc(phon(g.h))}</p><p style="font-size:18px">${esc(g.d)}</p>${g.f.length?`<button class="lk" id="gs">Chercher dans le Tanakh</button>`:""}`);
+  if($("gs"))$("gs").onclick=async()=>{history.go(-layers.length);setTimeout(()=>{location.hash="tanakh";bq=g.f[0];$("bq").value=bq;renderBooks();search(bq)},120)}}
+
+/* ---------- savoir ---------- */
+let sv="abc",le=1,gw="חי",hf="tout",gq="",gg="tout",qz=null;
+$("sset").onclick=e=>{const b=e.target.closest("button");if(b){sv=b.dataset.k;renderSav();snap()}};
+function renderSav(){
+  $("sset").innerHTML=[["abc","Alef-bet"],["hist","Histoire"],["dico","Dictionnaire"],["quiz","Quiz"]].map(([k,t])=>`<button data-k="${k}" class="${k==sv?"on":""}">${t}</button>`).join("");
+  ({abc:abcV,hist:histV,dico:dicoV,quiz:quizV})[sv]();
+}
+function abcV(){
+  const A=ALEF[le];
+  $("sav").innerHTML=`<h2>Vingt-deux lettres</h2><div class="abc">${ALEF.map((a,i)=>`<button data-i="${i}" class="${i==le?"on":""}"><b lang="he">${a[0]}</b>${esc(a[1])}</button>`).join("")}</div>
+  <div class="ldet card"><span class="big" lang="he">${A[0]}</span><div><h3>${esc(A[1])} <span class="muted">vaut ${A[2]}</span></h3><p style="margin:6px 0"><b>Se lit :</b> ${esc(A[3])}.${A[7]?` À la fin d'un mot, elle s'écrit ${he(A[7])}.`:""}<br>${esc(A[4])}</p><p style="margin:0">${he(`<span class="w" style="font-size:30px">${A[5]}</span>`)} <i>${esc(phon(A[5]))}</i>, « ${esc(A[6])} »</p></div></div>
+  <h2 style="margin-top:34px">Les voyelles</h2><p class="muted" style="margin-top:-6px">De petits signes sous, dans ou au-dessus des lettres. Ici avec un mem.</p><div class="voy">${VOY.map(v=>`<div><b lang="he">מ${v[0]}</b><span>${esc(v[1])}<br><span class="muted">${esc(v[2])}</span></span></div>`).join("")}</div>
+  <h2 style="margin-top:34px">Guematria</h2><p class="muted" style="margin-top:-6px">Chaque lettre est un nombre. Composez un mot et voyez sa valeur.</p><div class="card"><div class="gem"><span lang="he" id="gw">${gw||"&nbsp;"}</span></div><p style="text-align:center;margin:4px 0"><b id="gv" style="font-size:22px">${gem(gw)}</b></p><div class="kb">${Object.keys(LET).map(c=>`<button data-c="${c}" lang="he">${c}</button>`).join("")}</div><div class="qa"><button class="lk" data-w="-">Effacer une lettre</button><button class="lk" data-w="">Vider</button>${[["חי","vivant"],["אהבה","amour"],["אחד","un"],["שלום","paix"]].map(x=>`<button class="lk" data-w="${x[0]}">${he(x[0])} ${x[1]}</button>`).join("")}</div><p class="small muted" style="margin-bottom:0">« Amour » et « un » valent tous deux 13. Ensemble, ils font 26, la valeur du Nom.</p></div>`;
+  const s=$("sav");s.querySelector(".abc").onclick=e=>{const b=e.target.closest("button");if(b){le=+b.dataset.i;abcV();const r=$("sav").querySelector(".ldet").getBoundingClientRect();if(r.bottom>innerHeight-70)scrollBy({top:r.bottom-innerHeight+90,behavior:"smooth"})}};
+  const up=()=>{$("gw").textContent=gw||"\u00a0";$("gv").textContent=gem(gw)};
+  s.querySelector(".kb").onclick=e=>{const c=e.target.dataset?.c;if(c&&gw.length<14){gw+=c;up()}};
+  s.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;gw=w=="-"?gw.slice(0,-1):w;up()});
+}
+function histV(){
+  $("sav").innerHTML=`<div class="chips">${[["tout","Tout"],["s","Récit biblique"],["h","Histoire documentée"]].map(([k,t])=>`<button data-k="${k}" class="${k==hf?"on":""}">${t}</button>`).join("")}</div><ul class="tl">${TL.map(([t,c,it])=>{const x=it.filter(i=>hf=="tout"||i[1]==hf);return x.length?`<li class="era" style="--c:${c}">${esc(t)}</li>`+x.map(i=>`<li class="it"><span class="yr">${esc(i[0])}</span><span><b>${esc(i[2])}</b><p>${esc(i[3])}</p>${i[4]?`<button class="xr" data-r="${i[4]}">Lire ${esc(BK[i[4].split(" ")[0]].n)} ${i[4].split(" ")[1]}</button>`:""}</span></li>`).join(""):""}).join("")}</ul><p class="small muted">« av. è. c. » : avant l'ère commune. Les dates anciennes sont approximatives.</p>`;
+  $("sav").querySelector(".chips").onclick=e=>{const b=e.target.closest("button");if(b){hf=b.dataset.k;histV()}};
+  $("sav").querySelector(".tl").onclick=e=>{const r=e.target.dataset?.r;if(r){const[a,c]=r.split(" ");openCh(a,+c)}};
+}
+function dicoV(){
+  $("sav").innerHTML=`<input class="search" id="gq" type="search" placeholder="Chercher (ex. chofar, Jérusalem, Talmud)" aria-label="Chercher dans le dictionnaire" value="${esc(gq)}"><div class="chips" id="gf"></div><div class="glist" id="gl"></div>`;
+  const L=()=>{$("gf").innerHTML=[["tout","Tout"],...Object.entries(DG)].map(([k,t])=>`<button data-k="${k}" class="${k==gg?"on":""}">${t}</button>`).join("");const q=norm(gq.trim());$("gl").innerHTML=DICO.map((g,i)=>[g,i]).filter(([g])=>(gg=="tout"||g.g==gg)&&(!q||norm(g.t+" "+g.d).includes(q))).sort((a,b)=>a[0].t.localeCompare(b[0].t,"fr")).map(([g,i])=>`<button data-i="${i}"><span>${esc(g.t)}</span>${he(g.h)}</button>`).join("")||`<p class="muted">Aucune fiche.</p>`};L();
+  $("gq").oninput=e=>{gq=e.target.value;L()};$("gf").onclick=e=>{const b=e.target.closest("button");if(b){gg=b.dataset.k;L()}};$("gl").onclick=e=>{const b=e.target.closest("button");if(b)openGl(+b.dataset.i)};
+}
+function newQ(){const o=[...QZ.keys()];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qz={o:o.slice(0,10),i:0,s:0,a:null}}
+function quizV(){
+  if(!qz)newQ();const el=$("sav");
+  if(qz.i>=qz.o.length){el.innerHTML=`<div class="card done"><span class="big">${qz.s} / ${qz.o.length}</span><h2>${qz.s>=8?"Yichar koa'h, bravo !":qz.s>=5?"Bien joué.":"Zil gmor : va, étudie !"}</h2><button class="btn ink" id="qr">Rejouer</button></div>`;$("qr").onclick=()=>{newQ();quizV();snap()};return}
+  const[q,O,ok,x]=QZ[qz.o[qz.i]];
+  el.innerHTML=`<div class="card"><div class="small muted">Question ${qz.i+1} sur ${qz.o.length}, score ${qz.s}</div><div class="q">${esc(q)}</div><div class="opts">${O.map((o,i)=>`<button data-i="${i}" class="${qz.a==null?"":i==ok?"ok":i==qz.a?"ko":""}" ${qz.a!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>${qz.a!=null?`<p>${qz.a==ok?"<b>Exact.</b>":"<b>Pas tout à fait.</b>"} ${esc(x)}</p><button class="btn ink" id="qx">Continuer</button>`:""}</div>`;
+  el.querySelector(".opts").onclick=e=>{const b=e.target.closest("button");if(!b||qz.a!=null)return;qz.a=+b.dataset.i;if(qz.a==ok)qz.s++;quizV();snap()};
+  if($("qx"))$("qx").onclick=()=>{qz.i++;qz.a=null;quizV();snap()};
+}
+
+/* ---------- navigation et démarrage ---------- */
+const VW=["jour","prieres","rites","tanakh","savoir"];let pv="";
+function route(){const v=VW.includes(location.hash.slice(1))?location.hash.slice(1):"jour";if(v==pv)return;pv=v;VW.forEach(x=>$("v-"+x).classList.toggle("on",x==v));document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));scrollTo(0,0)}
+addEventListener("hashchange",route);
+function snap(){window.claude?.hot?.snapshot?.(()=>({off,rite,sv,qz}))}
+async function start(s){
+  s=s||{};if(typeof s.off=="number")off=s.off;if(["abc","hist","dico","quiz"].includes(s.sv))sv=s.sv;if(s.qz&&Array.isArray(s.qz.o))qz=s.qz;
+  route();
+  try{CAL=await fetch("data/calendrier.json").then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$("subt").textContent="Le calendrier n'a pas pu être chargé. Vérifiez la connexion, puis rouvrez l'application.";return}
+  rite=RL.some(r=>r[0]==s.rite)?s.rite:riteDuJour(today());
+  renderJour();renderPrieres();renderRites();langUI();renderBooks();renderSav();snap();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+/* à minuit ou au retour dans l'app, le jour se met à jour */
+let dj=+today();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CAL&&+today()!=dj){dj=+today();off=0;renderJour()}});
+if("serviceWorker"in navigator&&self===top&&!window.claude&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}

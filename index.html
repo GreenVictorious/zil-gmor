@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zil Gmor</title>
+<meta name="claude:search" content="Zil Gmor, application juive de poche en français et en hébreu : date hébraïque du jour, paracha de la semaine avec montées et haftara, horaires du chabbat et des prières, prières avec phonétique, rites pas à pas (vendredi soir, havdala, hanoukkia à allumer, séder, omer), Tanakh complet bilingue avec mots touchables, alphabet hébreu, histoire, dictionnaire et quiz. Équivalent juif d'un missel ou d'un siddour de poche, dans des bleus et blancs de talit.">
+<meta name="theme-color" content="#1d3c8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main>
+<section class="view" id="v-jour">
+  <div class="hero band"><div class="wrap">
+    <div>
+      <div class="datebar"><button id="prev" aria-label="Jour précédent">‹</button><span class="d" id="dlabel"></span><button id="next" aria-label="Jour suivant">›</button></div>
+      <h1 id="title">Zil Gmor</h1>
+      <span class="hh" lang="he" id="hhe"></span>
+      <div class="sub" id="subt"></div>
+      <div id="tags"></div>
+      <div class="acts"><button class="btn" id="gopar">Lire la paracha</button><button class="btn ghost" id="gorit"></button><button class="btn ghost" id="today" hidden>Revenir à aujourd'hui</button></div>
+    </div>
+    <div id="art" aria-hidden="true"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="par" id="par"></div>
+    <div class="qa" id="parb"></div>
+    <div id="lecj"></div>
+  </div></div>
+  <div class="band qband"><div class="wrap"><span class="qhe" lang="he" id="qhe"></span><p class="ph" id="qph" style="margin:0"></p><p class="qfr" id="qfr"></p><div class="muted" id="qsrc"></div><div class="qa"><button class="lk" id="qn">Une autre ›</button><button class="lk" id="qs">Copier</button></div></div></div>
+  <div class="band"><div class="wrap grid2">
+    <div><h2>Chabbat et horaires</h2><div class="times" id="times"></div><button class="lk" id="ville"></button><ul class="zl" id="zl" style="margin-top:10px"></ul><p class="small muted">Horaires calculés, donnés à titre indicatif : suivez ceux de votre communauté.</p></div>
+    <div><h2>Prochaines fêtes</h2><ul class="next" id="nextl"></ul><h2 style="margin-top:30px">Daf yomi</h2><div class="card"><b id="daf" style="font:700 24px var(--he)"></b><div class="small muted">La page de Talmud étudiée ce jour partout dans le monde.</div></div></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap"><div class="calh"><h2 id="calt"></h2><button id="cp" aria-label="Mois précédent">‹</button><button id="cn" aria-label="Mois suivant">›</button></div><div class="cal" id="cal"></div><p class="small muted">Grand chiffre : jour hébraïque. Plein : fête chômée. Cerclé : autre fête ou jeûne. Le jour hébraïque commence la veille au coucher du soleil.</p></div></div>
+</section>
+
+<section class="view" id="v-prieres">
+  <div class="top band"><div class="wrap"><h1>Prières</h1><p>Touchez un mot hébreu pour voir sa phonétique, ses lettres et sa valeur.</p><div class="chips" id="lang"></div></div></div>
+  <div class="band"><div class="wrap" id="plist"></div></div>
+</section>
+
+<section class="view" id="v-rites">
+  <div class="top band"><div class="wrap"><h1>Rites</h1><p id="rsub"></p><div class="chips" id="rset"></div></div></div>
+  <div class="band"><div class="wrap" id="rit"></div></div>
+</section>
+
+<section class="view" id="v-tanakh">
+  <div class="top band"><div class="wrap"><h1>Tanakh</h1><p id="bstat"></p><input class="search" id="bq" type="search" placeholder="Un livre, ou des mots à chercher dans le texte" aria-label="Chercher un livre ou des mots"><div class="chips" id="bf"></div><div class="qa"><button class="lk" id="bfull">Chercher dans tout le texte</button><button class="lk" id="bmine">Mes passages</button></div></div></div>
+  <div class="band"><div class="wrap"><div id="bres"></div><div id="blist"></div></div></div>
+</section>
+
+<section class="view" id="v-savoir">
+  <div class="top band"><div class="wrap"><h1>Savoir</h1><p>L'alef-bet, l'histoire, les mots, et de quoi se tester.</p><div class="chips" id="sset"></div></div></div>
+  <div class="band"><div class="wrap" id="sav"></div></div>
+</section>
+<footer>Tanakh : texte massorétique vocalisé et Bible du Rabbinat (1899, sous la direction du grand rabbin Zadoc Kahn), domaine public, d'après Sefaria. Haggada : édition Daat, domaine public. Lectures : données Hebcal (licence BSD). Dans les prières et les rites, les versets bibliques suivent la Bible du Rabbinat ; le reste, comme les paroles des Sages, est traduit par l'application. La phonétique est calculée automatiquement, selon la prononciation israélienne. Les usages varient selon les rites et les communautés : en cas de doute, demandez à votre rabbin.</footer>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#jour" data-v="jour"><svg viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 1 1 10 4a6.5 6.5 0 0 0 9 10.500z"/></svg>Jour</a>
+  <a href="#prieres" data-v="prieres"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M12 9h4M12 13h4"/></svg>Prières</a>
+  <a href="#rites" data-v="rites"><svg viewBox="0 0 24 24"><path d="M7 11v9M17 11v9M4 20h16M7 8c-1.500-2 0-3 0-5 0 2 1.500 3 0 5zM17 8c-1.500-2 0-3 0-5 0 2 1.500 3 0 5z"/></svg>Rites</a>
+  <a href="#tanakh" data-v="tanakh"><svg viewBox="0 0 24 24"><path d="M6 3v18M18 3v18M6 6h12v12H6M9 10h6M9 14h6"/></svg>Tanakh</a>
+  <a href="#savoir" data-v="savoir"><svg viewBox="0 0 24 24"><path d="M6 5l12 14M8.500 8C5 10 6 14 5.500 19M15.500 16c3.500-2 2.500-6 3-11"/></svg>Savoir</a>
+</nav>
+<section id="reader" hidden>
+  <header class="rh"><button id="rdx" aria-label="Retour">‹</button><div><b id="rdt"></b><span id="rds" class="small muted"></span></div><button id="rdm" aria-label="Réduire le texte">A−</button><button id="rdp" aria-label="Agrandir le texte">A+</button></header>
+  <div class="rtools"><div class="chips" id="rdl"></div><div class="chips" id="rdj"></div></div>
+  <div class="rbody" id="rdb"><div class="rin" id="rdc"></div></div>
+</section>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="js/moteur.js"></script>
+<script src="js/textes.js"></script>
+<script src="js/savoir.js"></script>
+<script src="js/dessins.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
